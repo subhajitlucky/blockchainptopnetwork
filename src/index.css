@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-blue: #3b82f6;
+  --color-brand-green: #10b981;
+  --color-brand-amber: #f59e0b;
+  --color-border-ui: var(--border-ui);
+  
+  --color-success-text: var(--text-success);
+  --color-warning-text: var(--text-warning);
+}
+
+:root {
+  --bg-app: #ffffff;
+  --bg-surface: #f8fafc;
+  --bg-card: #ffffff;
+  --border-ui: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(226, 232, 240, 0.8);
+  
+  --text-success: #15803d;
+  --text-warning: #b45309;
+  
+  --node-color: #3b82f6;
+  --line-color: #cbd5e1;
+}
+
+.dark {
+  --bg-app: #09090b;
+  --bg-surface: #18181b;
+  --bg-card: #18181b; /* FIXED: Added missing card background for dark mode */
+  --border-ui: #27272a;
+  --text-primary: #fafafa;
+  --text-muted: #a1a1aa;
+  --glass-bg: rgba(9, 9, 11, 0.7);
+  --glass-border: rgba(39, 39, 42, 0.8);
+  
+  --text-success: #4ade80; 
+  --text-warning: #fbbf24;
+
+  --node-color: #60a5fa;
+  --line-color: #27272a;
+}
+
+@layer base {
+  * {
+    border-color: var(--border-ui);
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+  }
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    @apply antialiased min-h-screen text-sm;
+  }
+}
+
+@utility glass {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+@utility btn {
+  @apply px-4 py-2 rounded-lg font-bold text-sm transition-all active:scale-[0.98] cursor-pointer inline-flex items-center justify-center;
+}
+
+@utility btn-primary {
+  @apply bg-brand-blue text-white hover:brightness-110 shadow-sm;
+}
+
+@utility btn-secondary {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-ui);
+  color: var(--text-primary);
+  &:hover {
+    background-color: var(--bg-app);
+  }
+}
+
+@utility card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-ui);
+  @apply rounded-xl p-5;
+}
+
+@utility bg-pattern {
+  background-image: radial-gradient(var(--border-ui) 1px, transparent 0);
+  background-size: 20px 24px;
+}
+
+@keyframes ping-slow {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.animate-ping-slow {
+  animation: ping-slow 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
