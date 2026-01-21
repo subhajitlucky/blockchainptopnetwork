@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNetwork } from '../hooks/useNetwork';
 import NetworkGraph from '../components/visualizer/NetworkGraph';
-import { Plus, Send, RefreshCw, Zap, Database, Terminal, BookOpen, BarChart3 } from 'lucide-react';
+import { Plus, Send, RefreshCw, Zap, Database, Terminal, BookOpen, BarChart3, Trash2, Link as LinkIcon, Unlink } from 'lucide-react';
 import type { NetworkState, Node } from '../lib/simulation/types';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -24,7 +24,7 @@ const INITIAL_STATE: NetworkState = {
 };
 
 const Playground = () => {
-  const { state, logs, addNode, connectNodes, broadcast, reset } = useNetwork(INITIAL_STATE);
+  const { state, logs, addNode, removeNode, connectNodes, disconnectNodes, broadcast, reset } = useNetwork(INITIAL_STATE);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [showGuide, setShowGuide] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -36,17 +36,24 @@ const Playground = () => {
   }, [logs]);
 
   const handleAddNode = () => {
-    const id = `Node-${state.nodes.length + 1}`;
+    const id = `Node-${Math.floor(Math.random() * 1000)}`;
     addNode({
       id,
       type: 'full',
-      x: 400,
-      y: 300,
+      x: 200 + Math.random() * 400,
+      y: 200 + Math.random() * 200,
       peers: [],
       mempool: [],
       chain: [],
       latency: 200
     });
+  };
+
+  const handleRemoveNode = () => {
+    if (selectedNode) {
+      removeNode(selectedNode);
+      setSelectedNode(null);
+    }
   };
 
   const handleConnect = () => {
@@ -56,6 +63,16 @@ const Playground = () => {
       if (otherNodes.length > 0) {
         const target = otherNodes[Math.floor(Math.random() * otherNodes.length)];
         connectNodes(selectedNode, target.id);
+      }
+    }
+  };
+
+  const handleDisconnect = () => {
+    if (selectedNode) {
+      const node = state.nodes.find(sn => sn.id === selectedNode);
+      if (node && node.peers.length > 0) {
+        const targetId = node.peers[Math.floor(Math.random() * node.peers.length)];
+        disconnectNodes(selectedNode, targetId);
       }
     }
   };
@@ -129,16 +146,30 @@ const Playground = () => {
             <h3 className="text-[10px] font-black uppercase text-app-text-muted tracking-widest flex items-center gap-2 border-b pb-2">
               <Zap className="w-3 h-3 text-primary" /> Topology
             </h3>
-            <div className="grid grid-cols-2 xl:grid-cols-1 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button onClick={handleAddNode} className="btn btn-primary w-full py-2 text-xs">
-                <Plus className="w-3.5 h-3.5 mr-2" /> Add Node
+                <Plus className="w-3.5 h-3.5 mr-2" /> Node
+              </button>
+              <button 
+                onClick={handleRemoveNode} 
+                disabled={!selectedNode}
+                className="btn border-red-500/50 text-red-600 hover:bg-red-500/10 w-full py-2 text-xs disabled:opacity-20"
+              >
+                <Trash2 className="w-3.5 h-3.5 mr-2" /> Remove
               </button>
               <button 
                 onClick={handleConnect} 
                 disabled={!selectedNode}
                 className="btn btn-secondary w-full py-2 text-xs disabled:opacity-20"
               >
-                <Zap className="w-3.5 h-3.5 mr-2" /> Link Random
+                <LinkIcon className="w-3.5 h-3.5 mr-2" /> Link
+              </button>
+              <button 
+                onClick={handleDisconnect} 
+                disabled={!selectedNode || (currentNode?.peers.length === 0)}
+                className="btn btn-secondary w-full py-2 text-xs disabled:opacity-20"
+              >
+                <Unlink className="w-3.5 h-3.5 mr-2" /> Unlink
               </button>
             </div>
           </div>

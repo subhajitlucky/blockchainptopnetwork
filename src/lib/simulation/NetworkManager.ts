@@ -38,6 +38,19 @@ export class NetworkManager {
     this.addLog(`Added node ${node.id}`, 'info');
   }
 
+  public removeNode(id: string) {
+    this.state = {
+      ...this.state,
+      nodes: this.state.nodes.filter(n => n.id !== id).map(n => ({
+        ...n,
+        peers: n.peers.filter(p => p !== id)
+      })),
+      connections: this.state.connections.filter(c => c.from !== id && c.to !== id),
+      packets: this.state.packets.filter(p => p.from !== id && p.to !== id)
+    };
+    this.addLog(`Removed node ${id}`, 'warning');
+  }
+
   public connectNodes(id1: string, id2: string) {
     const node1 = this.state.nodes.find(n => n.id === id1);
     const node2 = this.state.nodes.find(n => n.id === id2);
@@ -58,6 +71,21 @@ export class NetworkManager {
       };
       this.addLog(`Connected ${id1} and ${id2}`, 'success');
     }
+  }
+
+  public disconnectNodes(id1: string, id2: string) {
+    this.state = {
+      ...this.state,
+      nodes: this.state.nodes.map(n => {
+        if (n.id === id1) return { ...n, peers: n.peers.filter(p => p !== id2) };
+        if (n.id === id2) return { ...n, peers: n.peers.filter(p => p !== id1) };
+        return n;
+      }),
+      connections: this.state.connections.filter(c => 
+        !((c.from === id1 && c.to === id2) || (c.from === id2 && c.to === id1))
+      )
+    };
+    this.addLog(`Disconnected ${id1} and ${id2}`, 'warning');
   }
 
   public broadcast(fromId: string, type: PacketType, payloadId: string) {

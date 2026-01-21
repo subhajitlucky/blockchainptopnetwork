@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { topics } from '../lib/topics';
-import { ArrowLeft, Lightbulb, Info, Activity } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Lightbulb, Info, Activity } from 'lucide-react';
 import NetworkGraph from '../components/visualizer/NetworkGraph';
 import { useNetwork } from '../hooks/useNetwork';
 
@@ -20,6 +20,10 @@ const TopicDetail = () => {
   }, [topicId, reset, topic]);
 
   if (!topic) return <Navigate to="/learn" replace />;
+
+  const currentIndex = topics.findIndex(t => t.id === topicId);
+  const prevTopic = currentIndex > 0 ? topics[currentIndex - 1] : null;
+  const nextTopic = currentIndex < topics.length - 1 ? topics[currentIndex + 1] : null;
 
   const handleInteractiveAction = () => {
     switch (topic.id) {
@@ -41,6 +45,30 @@ const TopicDetail = () => {
         break;
       case 'latency-partitions':
         broadcast('West-1', 'block', `inter-regional-block-${Math.random().toString(36).substr(2, 5)}`);
+        break;
+      case 'peer-discovery':
+        connectNodes('New-Node', 'Bootstrap');
+        setTimeout(() => {
+          connectNodes('New-Node', 'P1');
+          connectNodes('New-Node', 'P2');
+          connectNodes('New-Node', 'P3');
+        }, 1500);
+        break;
+      case 'sybil-attack':
+        broadcast('Attacker', 'transaction', `spam-tx-${Math.random().toString(36).substr(2, 5)}`);
+        break;
+      case 'overlay-networks':
+        broadcast('A', 'transaction', `logical-tx-${Math.random().toString(36).substr(2, 5)}`);
+        break;
+      case 'transaction-propagation':
+        broadcast('User', 'transaction', `user-tx-${Math.random().toString(36).substr(2, 5)}`);
+        break;
+      case 'block-propagation':
+        broadcast('Miner', 'block', `new-block-${Math.random().toString(36).substr(2, 5)}`);
+        break;
+      case 'resilience-fault-tolerance':
+        // Here we could simulate node failure but for simplicity we show how broadcast still works
+        broadcast('N1', 'transaction', `resilient-tx-${Math.random().toString(36).substr(2, 5)}`);
         break;
       default:
         break;
@@ -105,6 +133,43 @@ const TopicDetail = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className="mt-16 pt-8 border-t border-app-border flex flex-col sm:flex-row justify-between items-center gap-6">
+        {prevTopic ? (
+          <Link
+            to={`/learn/${prevTopic.id}`}
+            className="flex flex-col items-start group w-full sm:w-auto"
+          >
+            <span className="text-[10px] font-black uppercase tracking-widest text-app-text-muted mb-2 flex items-center gap-2">
+              <ArrowLeft className="w-3 h-3 group-hover:-translate-x-1 transition-transform" /> 
+              Previous Topic
+            </span>
+            <span className="text-sm font-bold dark:text-white group-hover:text-primary transition-colors">
+              {prevTopic.title}
+            </span>
+          </Link>
+        ) : (
+          <div className="hidden sm:block" />
+        )}
+
+        {nextTopic ? (
+          <Link
+            to={`/learn/${nextTopic.id}`}
+            className="flex flex-col items-end group text-right w-full sm:w-auto"
+          >
+            <span className="text-[10px] font-black uppercase tracking-widest text-app-text-muted mb-2 flex items-center gap-2">
+              Next Topic
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+            </span>
+            <span className="text-sm font-bold dark:text-white group-hover:text-primary transition-colors">
+              {nextTopic.title}
+            </span>
+          </Link>
+        ) : (
+          <div className="hidden sm:block" />
+        )}
       </div>
     </div>
   );

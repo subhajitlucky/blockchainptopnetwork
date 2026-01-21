@@ -123,5 +123,140 @@ export const topics: Topic[] = [
       ],
       packets: []
     }
+  },
+  {
+    id: "peer-discovery",
+    title: "Peer Discovery",
+    shortDescription: "How nodes find each other.",
+    interactiveLabel: "Query Bootstrap Node",
+    content: "When a node starts, it doesn't know anyone. It connects to 'Bootstrap Nodes' (hardcoded addresses) to get a list of active peers. From there, it can discover the rest of the network.",
+    analogy: "Like arriving in a new city and asking the information desk at the airport for a map of local meetups.",
+    initialState: {
+      nodes: [
+        { id: 'Bootstrap', type: 'full', x: 300, y: 100, peers: ['P1', 'P2', 'P3'], mempool: [], chain: [], latency: 100 },
+        { id: 'New-Node', type: 'light', x: 300, y: 400, peers: [], mempool: [], chain: [], latency: 100 },
+        { id: 'P1', type: 'full', x: 100, y: 250, peers: ['Bootstrap'], mempool: [], chain: [], latency: 100 },
+        { id: 'P2', type: 'full', x: 300, y: 250, peers: ['Bootstrap'], mempool: [], chain: [], latency: 100 },
+        { id: 'P3', type: 'full', x: 500, y: 250, peers: ['Bootstrap'], mempool: [], chain: [], latency: 100 },
+      ],
+      connections: [
+        { id: 'b1', from: 'Bootstrap', to: 'P1', latency: 1000 },
+        { id: 'b2', from: 'Bootstrap', to: 'P2', latency: 1000 },
+        { id: 'b3', from: 'Bootstrap', to: 'P3', latency: 1000 },
+      ],
+      packets: []
+    }
+  },
+  {
+    id: "sybil-attack",
+    title: "Sybil Attacks",
+    shortDescription: "The danger of fake identities.",
+    interactiveLabel: "Flood with Fake Nodes",
+    content: "In a Sybil attack, one person creates many fake nodes to gain a majority in the network. Blockchains defend against this by making identities expensive (Proof of Work) or requiring reputation.",
+    analogy: "Like someone wearing 50 different hats and pretend to be 50 different people at a town hall meeting to win a vote.",
+    initialState: {
+      nodes: [
+        { id: 'Honest-1', type: 'full', x: 100, y: 250, peers: ['Honest-2'], mempool: [], chain: [], latency: 100 },
+        { id: 'Honest-2', type: 'full', x: 250, y: 250, peers: ['Honest-1'], mempool: [], chain: [], latency: 100 },
+        { id: 'Attacker', type: 'miner', x: 500, y: 250, peers: ['Honest-2'], mempool: [], chain: [], latency: 100, isMalicious: true },
+      ],
+      connections: [
+        { id: 'h12', from: 'Honest-1', to: 'Honest-2', latency: 1000 },
+        { id: 'ah2', from: 'Attacker', to: 'Honest-2', latency: 1000 },
+      ],
+      packets: []
+    }
+  },
+  {
+    id: "overlay-networks",
+    title: "Overlay Networks",
+    shortDescription: "Networks on top of networks.",
+    interactiveLabel: "Show Logical Links",
+    content: "A P2P network is an 'overlay'. It creates a logical structure of connections (peers) that sits on top of the physical internet (IP addresses). This allows the blockchain to have its own topology regardless of geography.",
+    analogy: "Like a group of friends using a specific secret code to talk over a public radio frequency. The radio is the physical network; the secret code group is the overlay.",
+    initialState: {
+      nodes: [
+        { id: 'A', type: 'full', x: 100, y: 100, peers: ['B', 'D'], mempool: [], chain: [], latency: 100 },
+        { id: 'B', type: 'full', x: 500, y: 100, peers: ['A', 'C'], mempool: [], chain: [], latency: 100 },
+        { id: 'C', type: 'full', x: 500, y: 400, peers: ['B', 'D'], mempool: [], chain: [], latency: 100 },
+        { id: 'D', type: 'full', x: 100, y: 400, peers: ['A', 'C'], mempool: [], chain: [], latency: 100 },
+      ],
+      connections: [
+        { id: 'ab', from: 'A', to: 'B', latency: 2000 },
+        { id: 'bc', from: 'B', to: 'C', latency: 2000 },
+        { id: 'cd', from: 'C', to: 'D', latency: 2000 },
+        { id: 'da', from: 'D', to: 'A', latency: 2000 },
+      ],
+      packets: []
+    }
+  },
+  {
+    id: "transaction-propagation",
+    title: "Transaction Propagation",
+    shortDescription: "Filling the mempools.",
+    interactiveLabel: "Send New Transaction",
+    content: "When you send crypto, your transaction is gossiped to all nodes. Each node validates it and adds it to its 'mempool' (a waiting room). This ensures every miner eventually sees your transaction.",
+    analogy: "Like a waiter taking your order and telling all the chefs in the kitchen. They all write it down on their own lists of 'things to cook'.",
+    initialState: {
+      nodes: [
+        { id: 'User', type: 'light', x: 100, y: 250, peers: ['N1', 'N2'], mempool: [], chain: [], latency: 100 },
+        { id: 'N1', type: 'full', x: 300, y: 150, peers: ['User', 'N3'], mempool: [], chain: [], latency: 100 },
+        { id: 'N2', type: 'full', x: 300, y: 350, peers: ['User', 'N4'], mempool: [], chain: [], latency: 100 },
+        { id: 'N3', type: 'full', x: 500, y: 150, peers: ['N1', 'N4'], mempool: [], chain: [], latency: 100 },
+        { id: 'N4', type: 'full', x: 500, y: 350, peers: ['N2', 'N3'], mempool: [], chain: [], latency: 100 },
+      ],
+      connections: [
+        { id: 'u1', from: 'User', to: 'N1', latency: 800 }, { id: 'u2', from: 'User', to: 'N2', latency: 800 },
+        { id: '13', from: 'N1', to: 'N3', latency: 1200 }, { id: '24', from: 'N2', to: 'N4', latency: 1200 },
+        { id: '34', from: 'N3', to: 'N4', latency: 1200 },
+      ],
+      packets: []
+    }
+  },
+  {
+    id: "block-propagation",
+    title: "Block Propagation",
+    shortDescription: "Updating the global state.",
+    interactiveLabel: "Broadcast New Block",
+    content: "When a miner finds a block, they broadcast it immediately. Since blocks are larger and more critical than transactions, their propagation speed determines how often the network 'forks' or stays in sync.",
+    analogy: "Like the principal announcing a new school rule over the loudspeaker. Everyone stops what they're doing and updates their notebooks at the same time.",
+    initialState: {
+      nodes: [
+        { id: 'Miner', type: 'miner', x: 100, y: 250, peers: ['N1', 'N2'], mempool: [], chain: [], latency: 100 },
+        { id: 'N1', type: 'full', x: 300, y: 150, peers: ['Miner', 'N3'], mempool: [], chain: [], latency: 100 },
+        { id: 'N2', type: 'full', x: 300, y: 350, peers: ['Miner', 'N4'], mempool: [], chain: [], latency: 100 },
+        { id: 'N3', type: 'full', x: 500, y: 150, peers: ['N1', 'N4'], mempool: [], chain: [], latency: 100 },
+        { id: 'N4', type: 'full', x: 500, y: 350, peers: ['N2', 'N3'], mempool: [], chain: [], latency: 100 },
+      ],
+      connections: [
+        { id: 'm1', from: 'Miner', to: 'N1', latency: 1500 }, { id: 'm2', from: 'Miner', to: 'N2', latency: 1500 },
+        { id: '13', from: 'N1', to: 'N3', latency: 2000 }, { id: '24', from: 'N2', to: 'N4', latency: 2000 },
+        { id: '34', from: 'N3', to: 'N4', latency: 2000 },
+      ],
+      packets: []
+    }
+  },
+  {
+    id: "resilience-fault-tolerance",
+    title: "Resilience & Fault Tolerance",
+    shortDescription: "Surviving the chaos.",
+    interactiveLabel: "Disable Central Hub",
+    content: "A P2P network is resilient because it has no single point of failure. If one node (or even many) goes offline, the remaining nodes automatically find other paths to stay connected.",
+    analogy: "Like a mesh net. If you cut one string, the rest of the net still holds its shape and stays together.",
+    initialState: {
+      nodes: [
+        { id: 'Hub', type: 'full', x: 300, y: 250, peers: ['N1', 'N2', 'N3', 'N4'], mempool: [], chain: [], latency: 100 },
+        { id: 'N1', type: 'full', x: 150, y: 150, peers: ['Hub', 'N2'], mempool: [], chain: [], latency: 100 },
+        { id: 'N2', type: 'full', x: 450, y: 150, peers: ['Hub', 'N1'], mempool: [], chain: [], latency: 100 },
+        { id: 'N3', type: 'full', x: 150, y: 350, peers: ['Hub', 'N4'], mempool: [], chain: [], latency: 100 },
+        { id: 'N4', type: 'full', x: 450, y: 350, peers: ['Hub', 'N3'], mempool: [], chain: [], latency: 100 },
+      ],
+      connections: [
+        { id: 'h1', from: 'Hub', to: 'N1', latency: 1000 }, { id: 'h2', from: 'Hub', to: 'N2', latency: 1000 },
+        { id: 'h3', from: 'Hub', to: 'N3', latency: 1000 }, { id: 'h4', from: 'Hub', to: 'N4', latency: 1000 },
+        { id: '12', from: 'N1', to: 'N2', latency: 1500 }, { id: '34', from: 'N3', to: 'N4', latency: 1500 },
+      ],
+      packets: []
+    }
   }
 ];

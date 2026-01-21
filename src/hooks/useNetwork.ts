@@ -19,8 +19,16 @@ export const useNetwork = (initialState: NetworkState) => {
     managerRef.current?.addNode(node);
   }, []);
 
+  const removeNode = useCallback((id: string) => {
+    managerRef.current?.removeNode(id);
+  }, []);
+
   const connectNodes = useCallback((id1: string, id2: string) => {
     managerRef.current?.connectNodes(id1, id2);
+  }, []);
+
+  const disconnectNodes = useCallback((id1: string, id2: string) => {
+    managerRef.current?.disconnectNodes(id1, id2);
   }, []);
 
   const broadcast = useCallback((fromId: string, type: PacketType, payloadId: string) => {
@@ -47,7 +55,9 @@ export const useNetwork = (initialState: NetworkState) => {
     state,
     logs,
     addNode,
+    removeNode,
     connectNodes,
+    disconnectNodes,
     broadcast,
     reset
   };
