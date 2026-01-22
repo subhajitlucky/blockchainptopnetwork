@@ -38,7 +38,7 @@ const Footer = () => {
         </div>
 
         <div className="pt-8 border-t border-[var(--border-ui)] flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-app-text-muted font-black uppercase tracking-[0.2em]">
-          <p>© 2025 P2P Network Visualizer.</p>
+          <p>© {new Date().getFullYear()} P2P Network Visualizer.</p>
           
           <div className="flex items-center gap-6">
             <span className="flex items-center gap-2 hover:text-primary cursor-default transition-colors">
