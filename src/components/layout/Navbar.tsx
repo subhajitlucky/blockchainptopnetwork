@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Sun, Moon, Network, Menu, X } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
+import { Network, Menu, X, Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '../../context/ThemeContext';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -16,58 +16,94 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = React.useState(false);
 
   const navItems = [
-    { name: 'Home', path: '/' },
-    { name: 'Learn', path: '/learn' },
-    { name: 'Playground', path: '/playground' },
+    { name: 'Mission Control', path: '/' },
+    { name: 'Training Modules', path: '/learn' },
+    { name: 'War Room', path: '/playground' },
   ];
 
   return (
-    <nav className="fixed top-0 w-full z-50 glass">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex justify-between h-14 items-center">
-          <Link to="/" className="flex items-center space-x-2 group">
-            <div className="p-1 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-              <Network className="w-5 h-5 text-primary" />
+    <nav className="fixed top-0 w-full z-50 border-b border-border-dim bg-bg-app/80 backdrop-blur-xl transition-all duration-500">
+      {/* Top decorative line */}
+      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex justify-between h-16 items-center">
+          
+          {/* Logo / Brand */}
+          <Link to="/" className="flex items-center space-x-3 group">
+            <div className="relative flex items-center justify-center w-10 h-10 border border-primary/30 rounded-xl bg-primary/5 group-hover:bg-primary/10 transition-all shadow-[0_0_15px_var(--primary-dim)]">
+              <Network className="w-6 h-6 text-primary" />
+              <div className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_10px_var(--primary)]" />
             </div>
-            <span className="font-bold text-lg tracking-tight">P2P Viz</span>
+            <div className="flex flex-col leading-tight">
+              <span className="font-display font-black text-base tracking-widest text-main uppercase">P2P_VIZ</span>
+              <span className="text-[9px] text-primary/60 font-mono tracking-[0.2em] uppercase">Kernel.v2.4.0</span>
+            </div>
           </Link>
 
-          {/* Desktop */}
-          <div className="hidden md:flex items-center space-x-1">
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center space-x-1 bg-primary/5 p-1 rounded-2xl border border-primary/10 backdrop-blur-md">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
                 className={cn(
-                  "px-4 py-1.5 rounded-lg transition-all text-xs font-bold uppercase tracking-wider",
+                  "relative px-6 py-2 font-display text-xs font-bold uppercase tracking-[0.15em] transition-all rounded-xl overflow-hidden group",
                   location.pathname === item.path 
-                    ? "text-primary bg-primary/5" 
-                    : "text-app-text-muted hover:text-app-text hover:bg-app-surface/50"
+                    ? "text-primary shadow-[0_0_20px_var(--primary-dim)]" 
+                    : "text-text-muted hover:text-main"
                 )}
               >
-                {item.name}
+                <span className="relative z-10 flex items-center gap-2">
+                  {location.pathname === item.path && (
+                    <motion.div 
+                      layoutId="active-nav-dot" 
+                      className="w-1.5 h-1.5 bg-primary rounded-full shadow-[0_0_8px_var(--primary)]" 
+                    />
+                  )}
+                  {item.name}
+                </span>
+                {location.pathname === item.path && (
+                  <motion.div 
+                    layoutId="navbar-active-bg"
+                    className="absolute inset-0 bg-primary/10 border border-primary/20 rounded-xl"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
               </Link>
             ))}
-            
-            <div className="w-px h-4 bg-app-border mx-2" />
-            
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg hover:bg-app-surface/50 text-app-text-muted transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-            </button>
           </div>
 
-          {/* Mobile */}
-          <div className="md:hidden flex items-center space-x-2">
-            <button onClick={toggleTheme} className="p-2 text-app-text-muted">
-              {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+          {/* Action Area */}
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={toggleTheme}
+              className="p-2.5 rounded-xl border border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 hover:border-primary/40 transition-all active:scale-90 group relative"
+              aria-label="Toggle Vision Mode"
+            >
+              <div className="absolute inset-0 rounded-xl bg-primary/20 blur opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative z-10">
+                {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              </div>
             </button>
-            <button onClick={() => setIsOpen(!isOpen)} className="p-2 text-app-text-muted">
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+
+            <div className="hidden lg:flex items-center gap-3 border-l border-border-dim pl-4 py-1">
+              <div className="flex flex-col items-end">
+                <span className="text-[8px] font-mono text-primary/40 uppercase tracking-widest leading-none mb-1">Status</span>
+                <span className="text-[10px] font-mono text-green-500 font-bold tracking-widest flex items-center gap-1.5">
+                  OPTIMAL <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_#22c55e]" />
+                </span>
+              </div>
+            </div>
+
+            <div className="md:hidden">
+              <button 
+                onClick={() => setIsOpen(!isOpen)} 
+                className="p-2.5 text-primary border border-primary/20 rounded-xl bg-primary/5 transition-all active:scale-95"
+              >
+                {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -76,10 +112,10 @@ const Navbar = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t glass px-6 py-4 space-y-1"
+            initial={{ opacity: 0, y: -20, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: 'auto' }}
+            exit={{ opacity: 0, y: -20, height: 0 }}
+            className="md:hidden border-b border-border-dim bg-bg-app/95 backdrop-blur-2xl px-4 py-8 space-y-3 overflow-hidden shadow-2xl"
           >
             {navItems.map((item) => (
               <Link
@@ -87,10 +123,16 @@ const Navbar = () => {
                 to={item.path}
                 onClick={() => setIsOpen(false)}
                 className={cn(
-                  "block px-4 py-3 rounded-lg text-sm font-bold",
-                  location.pathname === item.path ? "bg-primary/10 text-primary" : "text-app-text-muted"
+                  "flex items-center gap-5 px-6 py-5 rounded-2xl border transition-all font-display text-sm font-bold uppercase tracking-[0.2em]",
+                  location.pathname === item.path 
+                    ? "bg-primary/10 border-primary/30 text-primary shadow-[0_0_20px_var(--primary-dim)]" 
+                    : "border-transparent text-text-muted hover:bg-primary/5"
                 )}
               >
+                <div className={cn(
+                  "w-2 h-2 rounded-full transition-all", 
+                  location.pathname === item.path ? "bg-primary shadow-[0_0_10px_var(--primary)]" : "bg-primary/20"
+                )} />
                 {item.name}
               </Link>
             ))}

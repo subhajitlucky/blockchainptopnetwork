@@ -1,52 +1,52 @@
-import { Heart, Terminal, Cpu, Network } from 'lucide-react';
+import { Heart, Terminal, Cpu, Network, Activity } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
   return (
-    <footer className="border-t border-[var(--border-ui)] bg-[var(--bg-surface)] mt-auto relative overflow-hidden">
-      <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+    <footer className="border-t border-border-dim bg-surface/50 backdrop-blur-md mt-auto relative overflow-hidden transition-colors duration-500">
+      <div className="absolute inset-0 bg-grid-pattern opacity-5 pointer-events-none" />
       
-      <div className="max-w-7xl mx-auto px-6 py-8 md:py-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-8">
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-12">
           <div className="md:col-span-7">
-            <div className="flex items-center gap-2 mb-4 text-primary font-black tracking-tight text-lg">
-              <Terminal className="w-5 h-5" /> P2P Viz
+            <div className="flex items-center gap-3 mb-6 text-primary font-display font-black tracking-widest text-lg uppercase">
+              <Terminal className="w-6 h-6" /> P2P_VIZ.CORE
             </div>
-            <p className="text-app-text-muted text-sm leading-relaxed max-w-md font-medium">
-              An interactive educational tool built to demonstrate decentralized networking. 
-              Observe how gossip protocols and peer-to-peer discovery create resilient blockchain systems.
+            <p className="text-muted text-xs font-mono leading-relaxed max-w-md">
+              High-fidelity decentralized network simulation environment. 
+              Visualizing gossip protocols, state replication, and consensus mechanics in real-time.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app-bg border border-app-border text-[10px] font-bold uppercase tracking-wider text-app-text-muted">
-                 <Cpu className="w-3 h-3 text-primary" /> Simulation v1.0
+            <div className="mt-8 flex flex-wrap gap-4">
+               <div className="flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/20 bg-primary/5 text-[10px] font-mono uppercase tracking-widest text-primary">
+                 <Cpu className="w-3.5 h-3.5" /> Kernel: v2.4.0
                </div>
-               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app-bg border border-app-border text-[10px] font-bold uppercase tracking-wider text-app-text-muted">
-                 <Network className="w-3 h-3 text-success" /> Logic Engine Active
+               <div className="flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-[10px] font-mono uppercase tracking-widest text-emerald-500">
+                 <Network className="w-3.5 h-3.5" /> Uplink: Secure
                </div>
             </div>
           </div>
           
           <div className="md:col-span-5">
-            <h4 className="font-black text-[10px] uppercase tracking-[0.2em] text-app-text mb-4">Quick Navigation</h4>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-app-text-muted font-bold">
-              <li><Link to="/" className="hover:text-primary transition-colors">Home</Link></li>
-              <li><Link to="/learn" className="hover:text-primary transition-colors">Learning Path</Link></li>
-              <li><Link to="/playground" className="hover:text-primary transition-colors">Playground</Link></li>
-              <li><Link to="/learn/gossip-basics" className="hover:text-primary transition-colors">Gossip Basics</Link></li>
+            <h4 className="font-display font-bold text-[11px] uppercase tracking-[0.3em] text-primary/60 mb-6">Quick_Access_Nodes</h4>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs font-mono text-muted">
+              <li><Link to="/" className="hover:text-primary transition-colors flex items-center gap-2"><span>::</span> MISSION_CONTROL</Link></li>
+              <li><Link to="/learn" className="hover:text-primary transition-colors flex items-center gap-2"><span>::</span> TRAINING_MODULES</Link></li>
+              <li><Link to="/playground" className="hover:text-primary transition-colors flex items-center gap-2"><span>::</span> WAR_ROOM</Link></li>
+              <li><Link to="/learn/gossip-basics" className="hover:text-primary transition-colors flex items-center gap-2"><span>::</span> GOSSIP_ALGO</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-[var(--border-ui)] flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-app-text-muted font-black uppercase tracking-[0.2em]">
-          <p>© {new Date().getFullYear()} P2P Network Visualizer.</p>
+        <div className="pt-8 border-t border-border-dim flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] font-mono text-muted uppercase tracking-[0.2em]">
+          <p>© {new Date().getFullYear()} P2P_VISUALIZER. [SYSTEM_ID: REDACTED]</p>
           
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-2 hover:text-primary cursor-default transition-colors">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Status: Operational
+          <div className="flex items-center gap-8">
+            <span className="flex items-center gap-2 text-emerald-500 font-bold cursor-default">
+              <Activity className="w-3.5 h-3.5" />
+              STATUS: OPTIMAL
             </span>
-            <span className="flex items-center gap-1.5 group cursor-default">
-              Built with <Heart className="w-3 h-3 fill-current text-red-500 group-hover:scale-110 transition-transform" />
+            <span className="flex items-center gap-2 group cursor-default">
+              built by gemini 3 flash <Heart className="w-3.5 h-3.5 fill-current text-red-500 animate-heartbeat" />
             </span>
           </div>
         </div>

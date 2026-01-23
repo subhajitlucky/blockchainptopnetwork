@@ -11,11 +11,24 @@ export class NetworkManager {
   private state: NetworkState;
   private logs: NetworkLog[] = [];
   private onStateChange: (state: NetworkState, logs: NetworkLog[]) => void;
+  private speed: number = 1;
+  private isPaused: boolean = false;
 
   constructor(initialState: NetworkState, onStateChange: (state: NetworkState, logs: NetworkLog[]) => void) {
-    this.state = JSON.parse(JSON.stringify(initialState)); // Deep clone to avoid mutating original
+    this.state = JSON.parse(JSON.stringify(initialState)); // Deep clone
+    if (!this.state.stats) {
+      this.state.stats = { duplicatesPrevented: 0, totalTransmissions: 0, failedRequests: 0 };
+    }
     this.onStateChange = onStateChange;
     this.addLog('Network initialized', 'info');
+  }
+
+  public setSpeed(speed: number) {
+    this.speed = speed;
+  }
+
+  public setPaused(paused: boolean) {
+    this.isPaused = paused;
   }
 
   private addLog(message: string, type: 'info' | 'success' | 'warning' = 'info') {
@@ -30,7 +43,6 @@ export class NetworkManager {
   }
 
   public addNode(node: Node) {
-    // Immutable update
     this.state = {
       ...this.state,
       nodes: [...this.state.nodes, { ...node }]
@@ -56,7 +68,6 @@ export class NetworkManager {
     const node2 = this.state.nodes.find(n => n.id === id2);
 
     if (node1 && node2 && !node1.peers.includes(id2)) {
-      // Immutable updates for nodes
       this.state = {
         ...this.state,
         nodes: this.state.nodes.map(n => {
@@ -88,23 +99,75 @@ export class NetworkManager {
     this.addLog(`Disconnected ${id1} and ${id2}`, 'warning');
   }
 
-  public broadcast(fromId: string, type: PacketType, payloadId: string) {
+  public killNode(id: string) {
+    const node = this.state.nodes.find(n => n.id === id);
+    if (!node) return;
+
+    const newState = !node.isDown;
+    this.state = {
+      ...this.state,
+      nodes: this.state.nodes.map(n => 
+        n.id === id ? { ...n, isDown: newState } : n
+      )
+    };
+    
+    this.addLog(`${id} state changed: ${newState ? 'OFFLINE' : 'ONLINE'}`, newState ? 'warning' : 'success');
+    
+    // If we just healed a node, trigger a sync broadcast
+    if (!newState) {
+      setTimeout(() => {
+        // Find the node with the longest chain to use as sync source
+        const bestNode = this.state.nodes.reduce((prev, current) => 
+          (current.chain.length > prev.chain.length) ? current : prev
+        , this.state.nodes[0]);
+        
+        if (bestNode && bestNode.chain.length > 0) {
+            this.broadcast(bestNode.id, 'block', bestNode.chain[bestNode.chain.length - 1]);
+        }
+      }, 500);
+    }
+
+    this.notify();
+  }
+
+  public broadcast(fromId: string, type: PacketType, payloadId: string, fanOut?: number) {
     const node = this.state.nodes.find(n => n.id === fromId);
     if (!node) return;
+    
+    if (node.isDown) {
+      this.addLog(`CRITICAL: ${fromId} is OFFLINE. Broadcast failed.`, 'warning');
+      return;
+    }
 
     this.addLog(`${fromId} initiating broadcast of ${type} ${payloadId}`, 'info');
     
-    node.peers.forEach(peerId => {
-      this.sendPacket(fromId, peerId, type, payloadId);
+    // Set origin hop count to 0
+    this.state = {
+      ...this.state,
+      nodes: this.state.nodes.map(n => n.id === fromId ? { ...n, hopCount: 0 } : n)
+    };
+
+    let targetPeers = node.peers;
+    if (fanOut && fanOut < node.peers.length) {
+      targetPeers = [...node.peers].sort(() => 0.5 - Math.random()).slice(0, fanOut);
+    }
+
+    targetPeers.forEach(peerId => {
+      this.sendPacket(fromId, peerId, type, payloadId, 1);
     });
   }
 
-  private sendPacket(from: string, to: string, type: PacketType, payloadId: string) {
+  private sendPacket(from: string, to: string, type: PacketType, payloadId: string, hops: number = 0) {
+    const fromNode = this.state.nodes.find(n => n.id === from);
+    if (!fromNode || fromNode.isDown) return; 
+
     const connection = this.state.connections.find(
       c => (c.from === from && c.to === to) || (c.from === to && c.to === from)
     );
     
-    const duration = connection ? connection.latency : 1200;
+    if (!connection) return;
+
+    const duration = connection.latency;
     
     const packet: Packet = {
       id: Math.random().toString(36).substr(2, 9),
@@ -112,88 +175,159 @@ export class NetworkManager {
       payloadId,
       from,
       to,
-      startTime: Date.now(),
+      startTime: Date.now(), 
       duration,
-      progress: 0
+      progress: 0,
+      hops
     };
 
     this.state = {
       ...this.state,
-      packets: [...this.state.packets, packet]
+      packets: [...this.state.packets, packet],
+      stats: {
+        ...this.state.stats!,
+        totalTransmissions: (this.state.stats?.totalTransmissions || 0) + 1
+      }
     };
     this.notify();
-
-    setTimeout(() => {
-      this.deliverPacket(packet.id);
-    }, duration);
   }
 
   private deliverPacket(packetId: string) {
     const packet = this.state.packets.find(p => p.id === packetId);
     if (!packet) return;
 
-    // Remove packet from state immutably
-    this.state = {
-      ...this.state,
-      packets: this.state.packets.filter(p => p.id !== packetId)
-    };
-
     const targetNode = this.state.nodes.find(n => n.id === packet.to);
-    if (targetNode) {
-      const alreadyHas = packet.type === 'transaction' 
-        ? targetNode.mempool.includes(packet.payloadId)
-        : targetNode.chain.includes(packet.payloadId);
-
-      if (!alreadyHas) {
-        // Update node data immutably
-        this.state = {
-          ...this.state,
-          nodes: this.state.nodes.map(n => {
-            if (n.id === packet.to) {
-              return {
-                ...n,
-                mempool: packet.type === 'transaction' ? [...n.mempool, packet.payloadId] : n.mempool,
-                chain: packet.type === 'block' ? [...n.chain, packet.payloadId] : n.chain
-              };
-            }
-            return n;
-          })
-        };
-
-        this.addLog(`${targetNode.id} received new ${packet.type}`, 'success');
-
-        targetNode.peers.forEach(peerId => {
-          if (peerId !== packet.from) {
-            this.sendPacket(targetNode.id, peerId, packet.type, packet.payloadId);
-          }
-        });
-      }
+    
+    if (!targetNode || targetNode.isDown) {
+      this.state = {
+        ...this.state,
+        stats: {
+          ...this.state.stats!,
+          failedRequests: (this.state.stats?.failedRequests || 0) + 1
+        }
+      };
+      this.addLog(`CONNECTION_REFUSED: Host ${packet.to} is UNREACHABLE.`, 'warning');
+      return;
     }
-    this.notify();
+
+    const alreadyHas = packet.type === 'transaction' 
+      ? targetNode.mempool.includes(packet.payloadId)
+      : targetNode.chain.includes(packet.payloadId);
+
+    if (!alreadyHas) {
+      const newHopCount = packet.hops ?? 0;
+      const isReorg = packet.type === 'block' && targetNode.chain.length > 0;
+      
+      this.state = {
+        ...this.state,
+        nodes: this.state.nodes.map(n => {
+          if (n.id === packet.to) {
+            // Longest Chain Rule: If it's a block and we already have a chain, 
+            // we only update if this is "new" (handled by !alreadyHas). 
+            // In a real blockchain, we'd check if the chain is longer.
+            // For the simulation, we'll simulate a reorg if the target already has some blocks.
+            return {
+              ...n,
+              mempool: packet.type === 'transaction' ? [...n.mempool, packet.payloadId] : n.mempool,
+              chain: packet.type === 'block' ? [...n.chain, packet.payloadId] : n.chain,
+              hopCount: newHopCount,
+              isReorging: isReorg
+            };
+          }
+          return n;
+        }),
+      };
+
+      if (isReorg) {
+        this.addLog(`REORG: ${targetNode.id} discarded shorter chain for longer path!`, 'warning');
+        setTimeout(() => {
+          this.state = {
+            ...this.state,
+            nodes: this.state.nodes.map(n => n.id === packet.to ? { ...n, isReorging: false } : n)
+          };
+          this.notify();
+        }, 1500);
+      }
+
+      this.addLog(`${targetNode.id} received new ${packet.type} (Hop: ${newHopCount})`, 'success');
+
+      // Gossip to neighbors (Logic for Topic 3: Gossip basics)
+      // We will decide fanOut based on if it's Gossip topic (handled in broadcast call usually, 
+      // but here we need a way to pass it through. For simplicity, we can use a default or 
+      // check if the packet had hops which indicates gossip mode).
+      
+      let targetPeers = targetNode.peers.filter(p => p !== packet.from);
+      
+      // If packet has hops, we are in gossip mode. Use Fan-out k=2 for demo.
+      if (packet.hops !== undefined) {
+        const k = 2; 
+        if (targetPeers.length > k) {
+          targetPeers = [...targetPeers].sort(() => 0.5 - Math.random()).slice(0, k);
+        }
+      }
+
+      targetPeers.forEach(peerId => {
+        this.sendPacket(targetNode.id, peerId, packet.type, packet.payloadId, (packet.hops || 0) + 1);
+      });
+    } else {
+      this.state = {
+        ...this.state,
+        stats: {
+          ...this.state.stats!,
+          duplicatesPrevented: (this.state.stats?.duplicatesPrevented || 0) + 1
+        }
+      };
+    }
   }
 
   private notify() {
-    // Return a shallow copy of the state
     this.onStateChange({ ...this.state }, [...this.logs]);
   }
 
-  public updatePackets() {
-    const now = Date.now();
+  public tick(dt: number) {
+    if (this.isPaused) return;
+
     let changed = false;
-    
+    const deliveredPacketIds: string[] = [];
+
     const nextPackets = this.state.packets.map(p => {
-      const newProgress = Math.min(1, (now - p.startTime) / p.duration);
-      if (Math.abs(p.progress - newProgress) > 0.01) {
-        changed = true;
-        return { ...p, progress: newProgress };
+      const deltaProgress = (dt * this.speed) / p.duration;
+      const newProgress = p.progress + deltaProgress;
+
+      if (newProgress >= 1) {
+        deliveredPacketIds.push(p.id);
+        return { ...p, progress: 1 };
       }
-      return p;
+      
+      if (Math.abs(p.progress - newProgress) > 0.001) {
+        changed = true;
+      }
+      return { ...p, progress: newProgress };
     });
 
-    if (changed) {
+    if (deliveredPacketIds.length > 0) {
       this.state = { ...this.state, packets: nextPackets };
+      
+      deliveredPacketIds.forEach(id => {
+        this.deliverPacket(id);
+      });
+
+      this.state = {
+        ...this.state,
+        packets: this.state.packets.filter(p => !deliveredPacketIds.includes(p.id))
+      };
+      changed = true;
+    } else if (changed) {
+      this.state = { ...this.state, packets: nextPackets };
+    }
+
+    if (changed) {
       this.notify();
     }
+  }
+
+  public updatePackets() {
+     this.tick(16);
   }
 
   public getState() {

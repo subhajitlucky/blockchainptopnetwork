@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNetwork } from '../hooks/useNetwork';
 import NetworkGraph from '../components/visualizer/NetworkGraph';
-import { Plus, Send, RefreshCw, Zap, Database, Terminal, BookOpen, BarChart3, Trash2, Link as LinkIcon, Unlink } from 'lucide-react';
+import { Plus, Send, RefreshCw, Zap, Database, Terminal, BookOpen, BarChart3, Trash2, Link as LinkIcon, Unlink, Activity } from 'lucide-react';
 import type { NetworkState, Node } from '../lib/simulation/types';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { motion, AnimatePresence } from 'framer-motion';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -12,13 +13,13 @@ function cn(...inputs: ClassValue[]) {
 
 const INITIAL_STATE: NetworkState = {
   nodes: [
-    { id: 'Node-1', type: 'full', x: 200, y: 200, peers: ['Node-2'], mempool: [], chain: [], latency: 200 },
-    { id: 'Node-2', type: 'full', x: 400, y: 200, peers: ['Node-1', 'Node-3'], mempool: [], chain: [], latency: 200 },
-    { id: 'Node-3', type: 'full', x: 300, y: 400, peers: ['Node-2'], mempool: [], chain: [], latency: 200 },
+    { id: 'Alpha', type: 'full', x: 200, y: 200, peers: ['Beta'], mempool: [], chain: [], latency: 200 },
+    { id: 'Beta', type: 'full', x: 400, y: 200, peers: ['Alpha', 'Gamma'], mempool: [], chain: [], latency: 200 },
+    { id: 'Gamma', type: 'full', x: 300, y: 400, peers: ['Beta'], mempool: [], chain: [], latency: 200 },
   ],
   connections: [
-    { id: '1-2', from: 'Node-1', to: 'Node-2', latency: 1500 },
-    { id: '2-3', from: 'Node-2', to: 'Node-3', latency: 1200 },
+    { id: '1-2', from: 'Alpha', to: 'Beta', latency: 1500 },
+    { id: '2-3', from: 'Beta', to: 'Gamma', latency: 1200 },
   ],
   packets: []
 };
@@ -31,7 +32,7 @@ const Playground = () => {
 
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollTop = 0;
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [logs]);
 
@@ -99,183 +100,189 @@ const Playground = () => {
   }, [state.nodes]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8 flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b pb-6">
-        <div>
-          <h1 className="text-xl md:text-2xl font-black uppercase tracking-tight">Playground</h1>
-          <p className="text-[10px] text-app-text-muted font-black uppercase tracking-[0.2em]">P2P Network Simulation</p>
+    <div className="max-w-[1600px] mx-auto px-6 py-8 h-[calc(100vh-64px)] flex flex-col gap-6 overflow-hidden">
+      
+      {/* Tactical Header */}
+      <div className="flex justify-between items-center premium-panel px-6 py-3 border-primary/20">
+        <div className="flex items-center gap-4">
+          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+            <Activity className="w-5 h-5 text-primary animate-pulse" />
+          </div>
+          <div>
+            <h1 className="text-lg font-display font-black text-main tracking-widest uppercase">Tactical_War_Room</h1>
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+              <span className="text-[9px] text-primary/60 font-mono uppercase tracking-[0.2em]">Live_Simulation_Active</span>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <button 
-            onClick={() => setShowGuide(!showGuide)}
-            className={cn(
-              "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-all cursor-pointer",
-              showGuide ? "bg-primary/10 text-primary border-primary/20" : "bg-app-surface text-app-text-muted border-app-border hover:text-primary"
-            )}
-          >
-            {showGuide ? "Hide Guide" : "Help"}
+        
+        <div className="flex gap-3">
+          <button onClick={() => setShowGuide(!showGuide)} className="premium-btn text-[10px] px-4 py-2 border-primary/20">
+            {showGuide ? "HIDE_INTEL" : "SHOW_INTEL"}
           </button>
           <button 
-            onClick={() => reset(INITIAL_STATE)}
-            className="flex-1 sm:flex-none btn btn-secondary px-4 py-1.5 flex items-center gap-2 rounded-lg text-[10px] uppercase tracking-widest font-black"
+            onClick={() => reset(INITIAL_STATE)} 
+            className="premium-btn text-[10px] px-4 py-2 border-red-500/30 text-red-500 hover:border-red-500 hover:bg-red-500/10"
           >
-            <RefreshCw className="w-3 h-3" /> Reset
+            <RefreshCw className="w-3.5 h-3.5" /> SYSTEM_REBOOT
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-12 gap-6 flex-grow min-h-0">
+        
         {/* Left Sidebar */}
-        <div className="xl:col-span-3 space-y-4 order-2 xl:order-1">
+        <div className="col-span-3 flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
           {showGuide && (
-            <div className="card border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-top-2">
-              <h3 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2 mb-3">
-                <BookOpen className="w-3 h-3" /> Quick Guide
+            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="premium-panel p-6 border-l-4 border-l-primary bg-primary/[0.02]">
+              <h3 className="tech-label mb-4 flex items-center gap-2 !text-primary">
+                <BookOpen className="w-4 h-4" /> Commander_Brief
               </h3>
-              <ul className="space-y-2.5 text-[11px] font-medium text-app-text leading-tight">
-                <li>1. <b>Add Nodes</b> to expand the network.</li>
-                <li>2. Select a node & <b>Connect</b> to peers.</li>
-                <li>3. <b>Broadcast</b> a message ripple.</li>
-                <li>4. Watch <b>Event Stream</b> for logs.</li>
+              <ul className="space-y-3 text-xs font-medium text-main/70">
+                <li className="flex gap-3"><span className="text-primary font-mono">[01]</span> DEPLOY nodes to sector</li>
+                <li className="flex gap-3"><span className="text-primary font-mono">[02]</span> ESTABLISH peer mesh uplinks</li>
+                <li className="flex gap-3"><span className="text-primary font-mono">[03]</span> INITIATE gossip propagation</li>
+                <li className="flex gap-3"><span className="text-primary font-mono">[04]</span> MONITOR real-time data sync</li>
               </ul>
-            </div>
+            </motion.div>
           )}
 
-          <div className="card space-y-3 shadow-sm">
-            <h3 className="text-[10px] font-black uppercase text-app-text-muted tracking-widest flex items-center gap-2 border-b pb-2">
-              <Zap className="w-3 h-3 text-primary" /> Topology
+          <div className="premium-panel p-6 flex flex-col gap-4">
+            <h3 className="tech-label flex items-center gap-2 border-b border-border-dim pb-4">
+              <Zap className="w-4 h-4" /> Topology_Matrix
             </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <button onClick={handleAddNode} className="btn btn-primary w-full py-2 text-xs">
-                <Plus className="w-3.5 h-3.5 mr-2" /> Node
-              </button>
-              <button 
+            <div className="grid grid-cols-2 gap-3">
+              <ControlButton onClick={handleAddNode} icon={<Plus />} label="ADD_UNIT" />
+              <ControlButton 
                 onClick={handleRemoveNode} 
-                disabled={!selectedNode}
-                className="btn border-red-500/50 text-red-600 hover:bg-red-500/10 w-full py-2 text-xs disabled:opacity-20"
-              >
-                <Trash2 className="w-3.5 h-3.5 mr-2" /> Remove
-              </button>
-              <button 
+                disabled={!selectedNode} 
+                icon={<Trash2 />} 
+                label="PURGE" 
+                variant="danger" 
+              />
+              <ControlButton 
                 onClick={handleConnect} 
-                disabled={!selectedNode}
-                className="btn btn-secondary w-full py-2 text-xs disabled:opacity-20"
-              >
-                <LinkIcon className="w-3.5 h-3.5 mr-2" /> Link
-              </button>
-              <button 
+                disabled={!selectedNode} 
+                icon={<LinkIcon />} 
+                label="UPLINK" 
+              />
+              <ControlButton 
                 onClick={handleDisconnect} 
-                disabled={!selectedNode || (currentNode?.peers.length === 0)}
-                className="btn btn-secondary w-full py-2 text-xs disabled:opacity-20"
-              >
-                <Unlink className="w-3.5 h-3.5 mr-2" /> Unlink
-              </button>
+                disabled={!selectedNode || (currentNode?.peers.length === 0)} 
+                icon={<Unlink />} 
+                label="SEVER" 
+              />
             </div>
           </div>
 
-          <div className="card border-emerald-500/10 bg-emerald-500/[0.02] p-4">
-            <h3 className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-widest flex items-center gap-2 mb-3">
-              <BarChart3 className="w-3 h-3" /> Coverage
+          <div className="premium-panel p-6 mt-auto">
+            <h3 className="tech-label flex items-center gap-2 mb-4">
+              <BarChart3 className="w-4 h-4" /> Propagation_Metrics
             </h3>
-            <div className="flex justify-between text-[10px] font-black mb-1.5 uppercase tracking-tighter">
-              <span>Convergence</span>
+            <div className="flex justify-between text-[10px] font-mono text-primary mb-2">
+              <span>SYNC_CONVERGENCE</span>
               <span>{stats.coverage.toFixed(0)}%</span>
             </div>
-            <div className="h-1.5 w-full bg-app-border rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-emerald-500 transition-all duration-1000 shadow-[0_0_8px_rgba(16,185,129,0.4)]" 
-                style={{ width: `${stats.coverage}%` }}
+            <div className="h-1.5 w-full bg-primary/10 rounded-full overflow-hidden border border-primary/5">
+              <motion.div 
+                className="h-full bg-gradient-to-r from-primary to-blue-600 shadow-[0_0_15px_var(--primary)]" 
+                initial={{ width: 0 }}
+                animate={{ width: `${stats.coverage}%` }}
+                transition={{ duration: 1 }}
               />
             </div>
           </div>
         </div>
 
-        {/* Center: Graph */}
-        <div className="xl:col-span-6 flex flex-col order-1 xl:order-2">
-          <div className="rounded-2xl border border-app-border bg-app-bg overflow-hidden relative shadow-inner h-[400px] md:h-[500px] xl:h-[600px]">
-            <div className="absolute inset-0 bg-pattern opacity-[0.03] pointer-events-none" />
+        {/* Viewport */}
+        <div className="col-span-6 relative flex flex-col">
+          <div className="flex-grow premium-panel bg-[#02040a] relative shadow-[inset_0_0_40px_rgba(0,0,0,0.8)] border-primary/10">
+            <div className="absolute top-4 left-6 tech-label opacity-40">Tactical_Display_01</div>
+            <div className="absolute bottom-4 right-6 tech-label opacity-40">System_Clock: {new Date().toLocaleTimeString()}</div>
+            
             <NetworkGraph 
               state={state} 
-              width={800} 
-              height={600} 
+              width={1000} 
+              height={800} 
               onNodeClick={setSelectedNode} 
             />
-            
-            <div className="absolute bottom-4 left-4 glass px-3 py-1.5 rounded-lg flex items-center gap-3 md:gap-4 border shadow-sm scale-75 md:scale-90 origin-bottom-left">
-               <LegendItem color="bg-warning" label="TX" />
-               <LegendItem color="bg-success" label="Block" />
-               <div className="w-px h-3 bg-app-border" />
-               <LegendItem color="bg-primary" label="Peer" />
-            </div>
           </div>
         </div>
 
-        {/* Right Sidebar: Interaction & Logs */}
-        <div className="xl:col-span-3 space-y-4 order-3">
-          <div className="min-h-fit xl:min-h-[180px]">
-            {selectedNode ? (
-              <div className="card border-primary/20 bg-primary/5 space-y-4 animate-in zoom-in-95 duration-200">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-black text-sm text-primary uppercase tracking-tight">{selectedNode}</h3>
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                </div>
-                
-                <div className="grid grid-cols-2 xl:grid-cols-1 gap-2">
-                  <button onClick={handleBroadcastTX} className="btn bg-brand-amber text-slate-950 py-1.5 text-[11px] font-black shadow-sm active:scale-95">
-                    <Send className="w-3 h-3 mr-2" /> Gossip TX
-                  </button>
-                  <button onClick={handleBroadcastBlock} className="btn bg-brand-green text-slate-950 py-1.5 text-[11px] font-black shadow-sm active:scale-95">
-                    <Database className="w-3 h-3 mr-2" /> Gossip Block
-                  </button>
-                </div>
-
-                <div className="pt-3 border-t border-primary/10 grid grid-cols-2 gap-2 text-center">
-                  <div className="bg-app-bg p-1.5 rounded-lg border border-app-border">
-                    <p className="text-[8px] text-app-text-muted uppercase font-black tracking-tighter">Mempool</p>
-                    <p className="text-base font-mono font-black">{currentNode?.mempool.length}</p>
+        {/* Right Sidebar */}
+        <div className="col-span-3 flex flex-col gap-6 min-h-0">
+          <div className="min-h-[200px]">
+            <AnimatePresence mode="wait">
+              {selectedNode ? (
+                <motion.div 
+                  key={selectedNode}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="premium-panel p-6 h-full border-primary/30 bg-primary/[0.03]"
+                >
+                  <div className="flex items-center justify-between mb-6 border-b border-border-dim pb-4">
+                    <h3 className="font-display font-black text-lg text-primary tracking-tight">{selectedNode}</h3>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[9px] font-mono text-emerald-500 font-bold tracking-widest">ACTIVE</span>
+                      <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_#10b981] animate-pulse" />
+                    </div>
                   </div>
-                  <div className="bg-app-bg p-1.5 rounded-lg border border-app-border">
-                    <p className="text-[8px] text-app-text-muted uppercase font-black tracking-tighter">Chain</p>
-                    <p className="text-base font-mono font-black">{currentNode?.chain.length}</p>
+                  
+                  <div className="grid grid-cols-1 gap-3 mb-6">
+                    <button onClick={handleBroadcastTX} className="premium-btn py-3 text-[10px] bg-amber-500/5 border-amber-500/30 text-amber-500 hover:bg-amber-500/10 hover:border-amber-500 shadow-none">
+                      <Send className="w-3.5 h-3.5 mr-2" /> GOSSIP_TRANSACTION
+                    </button>
+                    <button onClick={handleBroadcastBlock} className="premium-btn py-3 text-[10px] bg-emerald-500/5 border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10 hover:border-emerald-500 shadow-none">
+                      <Database className="w-3.5 h-3.5 mr-2" /> BROADCAST_NEW_BLOCK
+                    </button>
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="card border-2 border-dashed border-app-border text-center flex flex-col items-center justify-center gap-2 h-[120px] xl:h-[180px]">
-                <Terminal className="w-5 h-5 text-app-text-muted" />
-                <p className="text-[9px] font-black text-app-text-muted uppercase tracking-widest">Select node</p>
-              </div>
-            )}
-          </div>
 
-          <div className="card h-[250px] md:h-[300px] flex flex-col p-0 overflow-hidden bg-app-surface/30">
-            <h3 className="p-3 font-black text-[9px] border-b uppercase tracking-[0.2em] text-app-text-muted flex justify-between bg-app-surface/50">
-              <span>Event Stream</span>
-              <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            </h3>
-            <div ref={scrollRef} className="flex-grow overflow-y-auto p-3 space-y-2 custom-scrollbar">
-              {logs.length === 0 && (
-                <div className="h-full flex items-center justify-center italic text-app-text-muted opacity-50 text-[10px]">
-                  Idle...
+                  <div className="grid grid-cols-2 gap-3 mt-auto">
+                    <DataStat label="BUFFER" value={currentNode?.mempool.length || 0} />
+                    <DataStat label="LEDGER" value={currentNode?.chain.length || 0} />
+                  </div>
+                </motion.div>
+              ) : (
+                <div className="premium-panel h-full flex flex-col items-center justify-center text-center opacity-40 border-dashed border-primary/20">
+                  <div className="w-12 h-12 rounded-full bg-primary/5 border border-primary/10 flex items-center justify-center mb-4">
+                    <Terminal className="w-6 h-6 text-primary/40" />
+                  </div>
+                  <p className="text-xs font-display font-bold text-main tracking-widest uppercase opacity-60">Initialize Unit Interface</p>
                 </div>
               )}
-              {logs.map(log => (
-                <div key={log.id} className={cn(
-                  "p-2 rounded-lg border-l-2 shadow-sm bg-app-bg border-slate-200 dark:border-slate-800",
-                  log.type === 'success' && "border-l-success",
-                  log.type === 'warning' && "border-l-warning",
-                  log.type === 'info' && "border-l-primary"
-                )}>
-                  <div className="opacity-40 font-bold mb-0.5 uppercase text-[7px] flex justify-between">
-                    <span>{log.type}</span>
-                    <span>{new Date(log.timestamp).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+            </AnimatePresence>
+          </div>
+
+          <div className="premium-panel flex-grow flex flex-col min-h-0">
+            <div className="p-4 border-b border-border-dim font-display font-bold text-[10px] uppercase tracking-[0.2em] text-primary/60 flex justify-between items-center bg-primary/[0.02]">
+              <span>Event_Log_Stream</span>
+              <div className="flex gap-1">
+                <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
+                <div className="w-1 h-1 rounded-full bg-primary animate-pulse delay-100" />
+                <div className="w-1 h-1 rounded-full bg-primary animate-pulse delay-200" />
+              </div>
+            </div>
+            <div ref={scrollRef} className="flex-grow overflow-y-auto p-4 space-y-2 font-mono text-[9px]">
+              {logs.length === 0 ? (
+                <div className="h-full flex items-center justify-center text-primary/20 italic">-- SILENCE_IN_NETWORK --</div>
+              ) : (
+                logs.map(log => (
+                  <div key={log.id} className={cn(
+                    "px-3 py-2 rounded-lg border-l-2 bg-primary/[0.02] transition-all",
+                    log.type === 'success' ? "border-emerald-500/50 text-emerald-400/80" :
+                    log.type === 'warning' ? "border-amber-500/50 text-amber-400/80" :
+                    "border-primary/50 text-primary/80"
+                  )}>
+                    <div className="flex justify-between mb-1 opacity-40 font-black text-[7px]">
+                      <span>{log.type.toUpperCase()}</span>
+                      <span>{new Date(log.timestamp).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                    </div>
+                    <div className="uppercase tracking-tight leading-tight">{log.message}</div>
                   </div>
-                  <div className="font-bold leading-tight text-[10px] tracking-tight text-app-text dark:text-slate-300">
-                    {log.message}
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -284,11 +291,27 @@ const Playground = () => {
   );
 };
 
-const LegendItem = ({ color, label }: { color: string, label: string }) => (
-  <div className="flex items-center gap-2">
-    <div className={cn("w-2 h-2 rounded-full", color)} />
-    <span className="text-[9px] font-black uppercase tracking-widest text-app-text-muted">{label}</span>
+const ControlButton = ({ onClick, disabled, icon, label, variant = 'primary' }: any) => (
+  <button 
+    onClick={onClick} 
+    disabled={disabled}
+    className={cn(
+      "premium-btn py-3 text-[9px] flex items-center justify-center gap-2 border-primary/20",
+      variant === 'danger' && "border-red-500/30 text-red-500 hover:border-red-500",
+      disabled && "opacity-20 cursor-not-allowed grayscale"
+    )}
+  >
+    {React.isValidElement(icon) ? React.cloneElement(icon as React.ReactElement<any>, { className: 'w-3 h-3' }) : icon}
+    <span className="mt-0.5">{label}</span>
+  </button>
+);
+
+const DataStat = ({ label, value }: any) => (
+  <div className="bg-[#02040a] p-3 rounded-xl border border-primary/10 text-center shadow-inner">
+    <p className="text-[8px] text-primary/40 uppercase tracking-widest font-black mb-1">{label}</p>
+    <p className="text-2xl font-display font-black text-primary drop-shadow-[0_0_10px_var(--primary-dim)]">{value}</p>
   </div>
 );
 
+import React from 'react';
 export default Playground;

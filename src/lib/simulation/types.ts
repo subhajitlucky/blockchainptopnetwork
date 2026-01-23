@@ -3,14 +3,19 @@ export type PacketType = 'transaction' | 'block';
 
 export interface Node {
   id: string;
-  type: NodeType;
+  type: 'full' | 'light' | 'miner';
   x?: number;
   y?: number;
-  peers: string[]; // IDs of connected nodes
-  mempool: string[]; // IDs of known transactions
-  chain: string[]; // IDs of known blocks
-  latency: number; // Base latency for this node in ms
+  vx?: number;
+  vy?: number;
+  peers: string[];
+  mempool: string[];
+  chain: string[];
+  latency: number;
   isMalicious?: boolean;
+  isDown?: boolean;
+  hopCount?: number;
+  isReorging?: boolean;
 }
 
 export interface Connection {
@@ -29,10 +34,16 @@ export interface Packet {
   startTime: number;
   duration: number;
   progress: number; // 0 to 1
+  hops?: number;
 }
 
 export interface NetworkState {
   nodes: Node[];
   connections: Connection[];
   packets: Packet[];
+  stats?: {
+    duplicatesPrevented: number;
+    totalTransmissions: number;
+    failedRequests: number;
+  };
 }

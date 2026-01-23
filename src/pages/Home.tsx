@@ -1,67 +1,92 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Zap, Shield, Share2, ArrowRight, Network, Code2 } from 'lucide-react';
+import { Zap, Shield, Share2, ArrowRight, Network, Activity, Database, Cpu, Globe } from 'lucide-react';
 
 const Home = () => {
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Optimized Hero - Centered */}
-      <section className="relative py-24 md:py-32 overflow-hidden border-b">
-        <div className="absolute inset-0 bg-pattern opacity-30 [mask-image:radial-gradient(ellipse_at_center,black,transparent)]" />
-        
-        <div className="max-w-5xl mx-auto px-6 relative z-10">
+    <div className="relative pt-12 pb-24 overflow-hidden">
+      
+      {/* Hero Section */}
+      <div className="max-w-6xl mx-auto px-6 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-            className="flex flex-col items-center text-center"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-[0.2em] mb-8 border border-primary/20 shadow-sm">
-              <Code2 className="w-3 h-3" />
-              <span>Protocol Visualizer v2.4</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 mb-6">
+              <Activity className="w-3.5 h-3.5 text-primary animate-pulse" />
+              <span className="text-[9px] font-mono font-black uppercase tracking-[0.2em] text-primary">System_V2.4_Active</span>
             </div>
-            
-            <h1 className="text-4xl md:text-6xl font-black mb-6 tracking-tight leading-[1.1] dark:text-white max-w-4xl">
-              Understand the <br />
-              <span className="text-primary italic">Mechanics</span> of P2P.
+
+            <h1 className="text-5xl lg:text-7xl font-display font-black leading-[0.95] tracking-tighter mb-6 text-main">
+              MASTER THE <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">DECENTRALIZED</span> <br />
+              WEB.
             </h1>
-            
-            <p className="text-lg text-app-text-muted max-w-2xl mb-10 leading-relaxed font-medium">
-              A high-fidelity simulation engine for blockchain peer-to-peer networking. 
-              Visualize gossip protocols, propagation latency, and network resilience in real-time.
+
+            <p className="text-base lg:text-lg text-text-muted max-w-md mb-10 font-medium leading-relaxed border-l border-primary/30 pl-6">
+              The high-fidelity engine for blockchain P2P visualization. 
+              Analyze gossip vectors, test resilience, and explore the mechanics of decentralization.
             </p>
-            
-            <div className="flex flex-wrap justify-center gap-4">
-              <Link to="/playground" className="btn btn-primary px-10 py-3 rounded-xl text-sm transition-all hover:scale-105 active:scale-95 shadow-xl shadow-primary/20">
-                Launch Sandbox <Zap className="ml-2 w-4 h-4 fill-current" />
+
+            <div className="flex flex-wrap gap-4">
+              <Link to="/playground" className="premium-btn py-3 px-8 group">
+                <span className="flex items-center gap-2 text-xs">
+                  LAUNCH_SANDBOX <Zap className="w-3.5 h-3.5 group-hover:fill-primary transition-colors" />
+                </span>
               </Link>
-              <Link to="/learn" className="btn btn-secondary px-10 py-3 rounded-xl text-sm border-app-border">
-                Core Concepts <ArrowRight className="ml-2 w-4 h-4" />
+              
+              <Link to="/learn" className="px-6 py-3 font-display text-xs font-bold uppercase tracking-widest text-text-muted hover:text-primary flex items-center gap-2 transition-all group">
+                CURRICULUM <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
           </motion.div>
-        </div>
-      </section>
 
-      {/* Feature Grid */}
-      <section className="py-20 bg-app-surface/30">
+          {/* Optimized Graphic */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            className="relative hidden lg:block"
+          >
+            <div className="relative aspect-square w-full max-w-[420px] mx-auto">
+              <div className="absolute inset-0 rounded-full border border-primary/5 animate-[spin_40s_linear_infinite]" />
+              <div className="absolute inset-12 rounded-full border border-dashed border-primary/10 animate-[spin_25s_linear_infinite_reverse]" />
+
+              <div className="absolute inset-0 flex items-center justify-center p-8">
+                <div className="grid grid-cols-2 gap-4 w-full">
+                  <StatHUD icon={<Globe />} label="REACH" value="GLOBAL" color="text-primary" />
+                  <StatHUD icon={<Cpu />} label="LOGIC" value="STABLE" color="text-emerald-500" />
+                  <StatHUD icon={<Network />} label="UPLINK" value="SECURE" color="text-amber-500" />
+                  <StatHUD icon={<Shield />} label="SEC" value="MAX" color="text-purple-500" />
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Capabilities */}
+      <section className="mt-24 pt-16 border-t border-border-dim">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <FeatureCard 
-              icon={<Share2 className="w-5 h-5 text-primary" />}
-              title="Gossip Fan-out"
-              description="Observe the exponential spread of data as nodes randomly pick peers to inform, ensuring global reach in milliseconds."
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <FeatureItem 
+              icon={<Share2 className="w-5 h-5" />}
+              title="GOSSIP_VECTORS"
+              description="Visualize the exponential spread of data across peer clusters."
             />
-            <FeatureCard 
-              icon={<Shield className="w-5 h-5 text-success" />}
-              title="Self-Healing Mesh"
-              description="Stress-test network partitions. See how decentralized overlay networks maintain consistency without central coordination."
+            <FeatureItem 
+              icon={<Database className="w-5 h-5" />}
+              title="REPLICATION"
+              description="Monitor state synchronization across global network nodes."
             />
-            <FeatureCard 
-              icon={<Network className="w-5 h-5 text-warning" />}
-              title="Latency Modeling"
-              description="Adjust connection quality to see how physical distance and packet loss affect the speed of transaction confirmation."
+            <FeatureItem 
+              icon={<Activity className="w-5 h-5" />}
+              title="LATENCY_SIM"
+              description="Test performance under variable connection quality scenarios."
             />
           </div>
         </div>
@@ -70,17 +95,24 @@ const Home = () => {
   );
 };
 
-const FeatureCard = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
-  <motion.div 
-    whileHover={{ y: -4 }}
-    className="p-6 rounded-2xl bg-app-bg border border-app-border shadow-sm hover:shadow-md hover:border-primary/20 transition-all"
-  >
-    <div className="w-12 h-12 rounded-xl bg-app-surface border border-app-border flex items-center justify-center mb-5">
+const StatHUD = ({ icon, label, value, color }: { icon: React.ReactNode, label: string, value: string, color: string }) => (
+  <div className="premium-panel p-5 group hover:border-primary/30 transition-all duration-500">
+    <div className={`mb-3 ${color} opacity-50 group-hover:opacity-100 transition-opacity`}>
+      {React.isValidElement(icon) ? React.cloneElement(icon as React.ReactElement<any>, { className: 'w-5 h-5' }) : icon}
+    </div>
+    <div className="font-mono text-[8px] text-text-muted mb-1 tracking-widest">{label}</div>
+    <div className={`text-xl font-display font-black tracking-tight ${color}`}>{value}</div>
+  </div>
+);
+
+const FeatureItem = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
+  <div className="premium-panel p-6 group">
+    <div className="w-12 h-12 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center text-primary mb-6 group-hover:border-primary/30 transition-all">
       {icon}
     </div>
-    <h3 className="text-base font-black mb-3 uppercase tracking-tight">{title}</h3>
-    <p className="text-app-text-muted leading-relaxed text-xs font-medium">{description}</p>
-  </motion.div>
+    <h3 className="font-display font-bold text-base mb-3 tracking-tight text-main">{title}</h3>
+    <p className="text-xs text-text-muted leading-relaxed font-medium">{description}</p>
+  </div>
 );
 
 export default Home;

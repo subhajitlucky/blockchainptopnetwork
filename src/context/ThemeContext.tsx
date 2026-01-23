@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
 type Theme = 'dark' | 'light';
 
@@ -11,15 +11,30 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(() => {
-    // We don't check OS here because the inline script in index.html already handled the initial DOM class
-    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    const saved = localStorage.getItem('theme') as Theme;
+    return saved || 'dark';
   });
 
+  useEffect(() => {
+    const root = window.document.documentElement;
+    const body = window.document.body;
+    
+    // Remove both possible classes
+    root.classList.remove('light', 'dark');
+    body.classList.remove('light-theme');
+
+    if (theme === 'light') {
+      root.classList.add('light');
+      body.classList.add('light-theme');
+    } else {
+      root.classList.add('dark');
+    }
+    
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
   const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
-    localStorage.setItem('theme', next);
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
   return (
@@ -29,7 +44,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) throw new Error('useTheme must be used within ThemeProvider');
