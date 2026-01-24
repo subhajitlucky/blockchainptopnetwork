@@ -35,8 +35,8 @@ export const useNetwork = (initialState: NetworkState) => {
     managerRef.current?.disconnectNodes(id1, id2);
   }, []);
 
-  const broadcast = useCallback((fromId: string, type: PacketType, payloadId: string, fanOut?: number) => {
-    managerRef.current?.broadcast(fromId, type, payloadId, fanOut);
+  const broadcast = useCallback((fromId: string, type: PacketType, payloadId: string, fanOut?: number, fee?: number) => {
+    managerRef.current?.broadcast(fromId, type, payloadId, fanOut, fee);
   }, []);
 
   const setSpeed = useCallback((speed: number) => {

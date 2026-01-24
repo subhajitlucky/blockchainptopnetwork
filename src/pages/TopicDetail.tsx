@@ -173,9 +173,14 @@ const TopicDetail = () => {
         break;
       }
       case 'dos-spam-mitigation': {
-        for(let i=0; i<6; i++) {
-            setTimeout(() => broadcast('Attacker', 'transaction', `spam-${i}`), i * 150);
+        // Flood with 10 zero-fee transactions
+        for(let i=0; i<10; i++) {
+            setTimeout(() => broadcast('Attacker', 'transaction', `spam-${i}`, undefined, 0), i * 100);
         }
+        // Send one legitimate high-fee transaction
+        setTimeout(() => {
+          broadcast('Honest-1', 'transaction', 'legit-tx', undefined, 0.5);
+        }, 1200);
         break;
       }
       case 'overlay-networks': {
@@ -191,7 +196,7 @@ const TopicDetail = () => {
         break;
       }
       case 'resilience-fault-tolerance': {
-        broadcast('N1', 'transaction', `res-${Math.random().toString(36).substr(2, 4)}`);
+        killNode('Hub');
         break;
       }
       default: break;
@@ -346,6 +351,20 @@ const TopicDetail = () => {
         ]
       };
     }
+    if (topicId === 'dos-spam-mitigation') {
+      return {
+        arch: [
+          { label: 'ATTACKER_NODE', desc: 'A malicious actor attempting to exhaust network resources by flooding the mesh with useless data.' },
+          { label: 'HONEST_VALIDATORS', desc: 'Nodes that enforce strict "Admission Policies" before relaying any information to peers.' },
+          { label: 'MEMPOOL_QUOTA', desc: 'The limited memory space for waiting transactions. High-fee packets "Evict" low-fee spam.' }
+        ],
+        logic: [
+          { label: 'ECONOMIC_BARRIER', desc: 'By requiring a "Minimum Relay Fee," the network makes large-scale spamming prohibitively expensive.' },
+          { label: 'SPAM_FILTER', desc: 'Observe how honest nodes identify and "Drop" zero-fee packets at the edge of the network.' },
+          { label: 'TRANSACTION_PRIORITY', desc: 'Users who pay the "Market Rate" enjoy guaranteed propagation, while spam is discarded.' }
+        ]
+      };
+    }
     return {
       arch: [
         { label: 'NODES', desc: 'Dynamic actors representing network participants. Green rings indicate a "Full" state where data is confirmed.' },
@@ -475,7 +494,7 @@ const TopicDetail = () => {
             <button onClick={handleInteractiveAction} className="premium-btn py-4 px-10 shadow-lg group overflow-hidden">
               <span className="relative z-10 flex items-center gap-3 text-xs tracking-[0.2em] font-black">
                 {topic.id === 'nodes-peers' ? <Cable className="w-4 h-4 fill-primary animate-pulse" /> : <Radio className="w-4 h-4 fill-primary animate-pulse" />}
-                {topic.id === 'nodes-peers' ? 'INITIATE_HANDSHAKE' : 'SIMULATE_DATA_FLOW'}
+                {topic.interactiveLabel.toUpperCase()}
               </span>
             </button>
             

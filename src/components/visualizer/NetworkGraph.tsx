@@ -300,6 +300,25 @@ const NetworkGraph: React.FC<Props> = ({ state, width, height, onNodeClick }) =>
                     <path d={`M ${x-5} ${y-5} L ${x+5} ${y+5} M ${x+5} ${y-5} L ${x-5} ${y+5}`} stroke="var(--accent)" strokeWidth="2" />
                   </motion.g>
                 )}
+
+                {/* Spam Rejection Feedback */}
+                {!isTargetDown && packet.isRejected && packet.progress > 0.9 && (
+                   <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <text 
+                      x={x} 
+                      y={y - 15} 
+                      fill="#ef4444" 
+                      fontSize="8" 
+                      fontWeight="900" 
+                      fontFamily="var(--font-mono)" 
+                      textAnchor="middle"
+                      className="uppercase tracking-tighter"
+                    >
+                      SPAM_REJECTED
+                    </text>
+                    <path d={`M ${x-5} ${y-5} L ${x+5} ${y+5} M ${x+5} ${y-5} L ${x-5} ${y+5}`} stroke="#ef4444" strokeWidth="2" />
+                  </motion.g>
+                )}
               </g>
             );
           })}

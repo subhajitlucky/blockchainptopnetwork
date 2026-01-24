@@ -35,6 +35,8 @@ export interface Packet {
   duration: number;
   progress: number; // 0 to 1
   hops?: number;
+  fee?: number;
+  isRejected?: boolean;
 }
 
 export interface NetworkState {

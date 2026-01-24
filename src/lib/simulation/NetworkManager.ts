@@ -130,7 +130,7 @@ export class NetworkManager {
     this.notify();
   }
 
-  public broadcast(fromId: string, type: PacketType, payloadId: string, fanOut?: number) {
+  public broadcast(fromId: string, type: PacketType, payloadId: string, fanOut?: number, fee?: number) {
     const node = this.state.nodes.find(n => n.id === fromId);
     if (!node) return;
     
@@ -153,11 +153,11 @@ export class NetworkManager {
     }
 
     targetPeers.forEach(peerId => {
-      this.sendPacket(fromId, peerId, type, payloadId, 1);
+      this.sendPacket(fromId, peerId, type, payloadId, 1, fee);
     });
   }
 
-  private sendPacket(from: string, to: string, type: PacketType, payloadId: string, hops: number = 0) {
+  private sendPacket(from: string, to: string, type: PacketType, payloadId: string, hops: number = 0, fee: number = 0) {
     const fromNode = this.state.nodes.find(n => n.id === from);
     if (!fromNode || fromNode.isDown) return; 
 
@@ -178,7 +178,8 @@ export class NetworkManager {
       startTime: Date.now(), 
       duration,
       progress: 0,
-      hops
+      hops,
+      fee
     };
 
     this.state = {
@@ -207,6 +208,23 @@ export class NetworkManager {
         }
       };
       this.addLog(`CONNECTION_REFUSED: Host ${packet.to} is UNREACHABLE.`, 'warning');
+      return;
+    }
+
+    // Spam Mitigation Logic: Check Fee
+    const MIN_RELAY_FEE = 0.1;
+    const isSpam = (packet.fee || 0) < MIN_RELAY_FEE && !targetNode.isMalicious;
+
+    if (isSpam) {
+      this.state = {
+        ...this.state,
+        stats: {
+          ...this.state.stats!,
+          duplicatesPrevented: (this.state.stats?.duplicatesPrevented || 0) + 1 // Use this for spam mitigated count
+        },
+        packets: this.state.packets.map(p => p.id === packetId ? { ...p, isRejected: true } : p)
+      };
+      this.addLog(`SPAM_REJECTED: ${targetNode.id} dropped low-fee packet from ${packet.from}`, 'warning');
       return;
     }
 
@@ -267,7 +285,7 @@ export class NetworkManager {
       }
 
       targetPeers.forEach(peerId => {
-        this.sendPacket(targetNode.id, peerId, packet.type, packet.payloadId, (packet.hops || 0) + 1);
+        this.sendPacket(targetNode.id, peerId, packet.type, packet.payloadId, (packet.hops || 0) + 1, packet.fee);
       });
     } else {
       this.state = {
