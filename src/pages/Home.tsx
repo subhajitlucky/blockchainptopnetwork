@@ -98,7 +98,7 @@ const Home = () => {
 const StatHUD = ({ icon, label, value, color }: { icon: React.ReactNode, label: string, value: string, color: string }) => (
   <div className="premium-panel p-5 group hover:border-primary/30 transition-all duration-500">
     <div className={`mb-3 ${color} opacity-50 group-hover:opacity-100 transition-opacity`}>
-      {React.isValidElement(icon) ? React.cloneElement(icon as React.ReactElement<any>, { className: 'w-5 h-5' }) : icon}
+      {React.isValidElement(icon) ? React.cloneElement(icon as React.ReactElement<{ className?: string }>, { className: 'w-5 h-5' }) : icon}
     </div>
     <div className="font-mono text-[8px] text-text-muted mb-1 tracking-widest">{label}</div>
     <div className={`text-xl font-display font-black tracking-tight ${color}`}>{value}</div>

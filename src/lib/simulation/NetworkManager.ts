@@ -130,7 +130,7 @@ export class NetworkManager {
     this.notify();
   }
 
-  public broadcast(fromId: string, type: PacketType, payloadId: string, fanOut?: number, fee?: number) {
+  public broadcast(fromId: string, type: PacketType, payloadId: string, fanOut?: number, fee: number = 0.5) {
     const node = this.state.nodes.find(n => n.id === fromId);
     if (!node) return;
     
@@ -153,11 +153,11 @@ export class NetworkManager {
     }
 
     targetPeers.forEach(peerId => {
-      this.sendPacket(fromId, peerId, type, payloadId, 1, fee);
+      this.sendPacket(fromId, peerId, type, payloadId, 1, fee, fanOut);
     });
   }
 
-  private sendPacket(from: string, to: string, type: PacketType, payloadId: string, hops: number = 0, fee: number = 0) {
+  private sendPacket(from: string, to: string, type: PacketType, payloadId: string, hops: number = 0, fee: number = 0, fanOut?: number) {
     const fromNode = this.state.nodes.find(n => n.id === from);
     if (!fromNode || fromNode.isDown) return; 
 
@@ -179,6 +179,7 @@ export class NetworkManager {
       duration,
       progress: 0,
       hops,
+      fanOut,
       fee
     };
 
@@ -269,23 +270,19 @@ export class NetworkManager {
 
       this.addLog(`${targetNode.id} received new ${packet.type} (Hop: ${newHopCount})`, 'success');
 
-      // Gossip to neighbors (Logic for Topic 3: Gossip basics)
-      // We will decide fanOut based on if it's Gossip topic (handled in broadcast call usually, 
-      // but here we need a way to pass it through. For simplicity, we can use a default or 
-      // check if the packet had hops which indicates gossip mode).
-      
+      // Gossip to neighbors
       let targetPeers = targetNode.peers.filter(p => p !== packet.from);
       
-      // If packet has hops, we are in gossip mode. Use Fan-out k=2 for demo.
+      // If packet has hops, we are in gossip mode. 
       if (packet.hops !== undefined) {
-        const k = 2; 
+        const k = packet.fanOut ?? 2; // Default to k=2 if not specified
         if (targetPeers.length > k) {
           targetPeers = [...targetPeers].sort(() => 0.5 - Math.random()).slice(0, k);
         }
       }
 
       targetPeers.forEach(peerId => {
-        this.sendPacket(targetNode.id, peerId, packet.type, packet.payloadId, (packet.hops || 0) + 1, packet.fee);
+        this.sendPacket(targetNode.id, peerId, packet.type, packet.payloadId, (packet.hops || 0) + 1, packet.fee, packet.fanOut);
       });
     } else {
       this.state = {

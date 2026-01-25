@@ -6,6 +6,8 @@ import type { NetworkState, Node, PacketType } from '../lib/simulation/types';
 export const useNetwork = (initialState: NetworkState) => {
   const [state, setState] = useState<NetworkState>(initialState);
   const [logs, setLogs] = useState<NetworkLog[]>([]);
+  const [speed, setSpeedState] = useState(1);
+  const [isPaused, setIsPausedState] = useState(false);
   const managerRef = useRef<NetworkManager | null>(null);
 
   if (managerRef.current == null) {
@@ -39,11 +41,13 @@ export const useNetwork = (initialState: NetworkState) => {
     managerRef.current?.broadcast(fromId, type, payloadId, fanOut, fee);
   }, []);
 
-  const setSpeed = useCallback((speed: number) => {
-    managerRef.current?.setSpeed(speed);
+  const setSpeed = useCallback((newSpeed: number) => {
+    setSpeedState(newSpeed);
+    managerRef.current?.setSpeed(newSpeed);
   }, []);
 
   const setPaused = useCallback((paused: boolean) => {
+    setIsPausedState(paused);
     managerRef.current?.setPaused(paused);
   }, []);
 
@@ -61,11 +65,15 @@ export const useNetwork = (initialState: NetworkState) => {
     });
     setState(newState);
     setLogs([]);
+    setSpeedState(1);
+    setIsPausedState(false);
   }, []);
 
   return {
     state,
     logs,
+    speed,
+    isPaused,
     addNode,
     removeNode,
     killNode,
