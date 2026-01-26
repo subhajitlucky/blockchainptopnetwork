@@ -5,11 +5,11 @@ import { Zap, Shield, Share2, ArrowRight, Network, Activity, Database, Cpu, Glob
 
 const Home = () => {
   return (
-    <div className="relative pt-12 pb-24 overflow-hidden">
+    <div className="relative pt-8 md:pt-12 pb-16 md:pb-24 overflow-hidden">
       
       {/* Hero Section */}
       <div className="max-w-6xl mx-auto px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -21,13 +21,13 @@ const Home = () => {
               <span className="text-[9px] font-mono font-black uppercase tracking-[0.2em] text-primary">System_V2.4_Active</span>
             </div>
 
-            <h1 className="text-5xl lg:text-7xl font-display font-black leading-[0.95] tracking-tighter mb-6 text-main">
+            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-display font-black leading-[0.95] tracking-tighter mb-6 text-main">
               MASTER THE <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">DECENTRALIZED</span> <br />
               WEB.
             </h1>
 
-            <p className="text-base lg:text-lg text-text-muted max-w-md mb-10 font-medium leading-relaxed border-l border-primary/30 pl-6">
+            <p className="text-sm sm:text-base lg:text-lg text-text-muted max-w-md mb-8 sm:mb-10 font-medium leading-relaxed border-l border-primary/30 pl-6">
               The high-fidelity engine for blockchain P2P visualization. 
               Analyze gossip vectors, test resilience, and explore the mechanics of decentralization.
             </p>
@@ -45,19 +45,19 @@ const Home = () => {
             </div>
           </motion.div>
 
-          {/* Optimized Graphic */}
+          {/* Optimized Graphic - Now visible on mobile */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative hidden lg:block"
+            className="relative flex justify-center lg:justify-end"
           >
-            <div className="relative aspect-square w-full max-w-[420px] mx-auto">
+            <div className="relative aspect-square w-full max-w-[280px] sm:max-w-[320px] lg:max-w-[420px]">
               <div className="absolute inset-0 rounded-full border border-primary/5 animate-[spin_40s_linear_infinite]" />
-              <div className="absolute inset-12 rounded-full border border-dashed border-primary/10 animate-[spin_25s_linear_infinite_reverse]" />
+              <div className="absolute inset-4 sm:inset-8 lg:inset-12 rounded-full border border-dashed border-primary/10 animate-[spin_25s_linear_infinite_reverse]" />
 
-              <div className="absolute inset-0 flex items-center justify-center p-8">
-                <div className="grid grid-cols-2 gap-4 w-full">
+              <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:gap-4 w-full">
                   <StatHUD icon={<Globe />} label="REACH" value="GLOBAL" color="text-primary" />
                   <StatHUD icon={<Cpu />} label="LOGIC" value="STABLE" color="text-emerald-500" />
                   <StatHUD icon={<Network />} label="UPLINK" value="SECURE" color="text-amber-500" />
@@ -70,9 +70,9 @@ const Home = () => {
       </div>
 
       {/* Capabilities */}
-      <section className="mt-24 pt-16 border-t border-border-dim">
+      <section className="mt-16 md:mt-24 pt-12 md:pt-16 border-t border-border-dim">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6">
             <FeatureItem 
               icon={<Share2 className="w-5 h-5" />}
               title="GOSSIP_VECTORS"
