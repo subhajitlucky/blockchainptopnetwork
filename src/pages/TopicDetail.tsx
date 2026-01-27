@@ -65,7 +65,7 @@ const TopicDetail = () => {
     if ((type === 'centralized' && isCurrentlyCentralized) || (type === 'decentralized' && !isCurrentlyCentralized)) return;
 
     setIsReconfiguring(true);
-    
+
     setTimeout(() => {
       if (type === 'decentralized') {
         reset({
@@ -116,7 +116,7 @@ const TopicDetail = () => {
           <Link to="/learn" className="inline-flex items-center gap-2 text-[9px] font-mono font-black uppercase tracking-[0.4em] text-primary/60 mb-6 hover:text-primary transition-colors">
             <ArrowLeft className="w-3 h-3" /> // INDEX_ARCHIVE
           </Link>
-          
+
           <h1 className="text-4xl lg:text-6xl font-display font-black tracking-tight text-main mb-10 uppercase leading-none">
             {topic.title}
           </h1>
@@ -150,7 +150,7 @@ const TopicDetail = () => {
 
       <section className="px-4 sm:px-6 pb-8 sm:pb-12 max-w-6xl mx-auto w-full h-[600px] sm:h-[700px] lg:h-[800px]">
         <div className="w-full h-full premium-panel relative overflow-hidden shadow-2xl border-primary/10 bg-[#02040a]">
-          
+
           <div className="absolute top-0 left-0 right-0 h-10 sm:h-12 bg-surface/80 backdrop-blur border-b border-border-dim flex items-center justify-between px-4 sm:px-6 z-20">
             <div className="flex items-center gap-2 sm:gap-3">
               <Activity className="w-3 h-3 sm:w-4 sm:h-4 text-primary animate-pulse" />
@@ -169,11 +169,11 @@ const TopicDetail = () => {
             )}
 
             <div className="hidden md:flex items-center gap-4">
-               <span className="text-[8px] font-mono text-text-muted uppercase tracking-widest">Topology: {isCentralized ? 'Star' : 'Mesh'}</span>
+              <span className="text-[8px] font-mono text-text-muted uppercase tracking-widest">Topology: {isCentralized ? 'Star' : 'Mesh'}</span>
             </div>
           </div>
 
-          <div className="absolute top-12 sm:top-16 left-0 right-0 sm:left-auto sm:right-6 flex flex-row sm:flex-col justify-center sm:justify-start gap-2 sm:gap-3 px-4 sm:px-0 z-30 pointer-events-none text-glow">
+          <div className="absolute top-12 sm:top-16 left-0 right-0 lg:left-auto lg:right-6 flex flex-row lg:flex-col justify-center lg:justify-start gap-2 sm:gap-3 px-4 sm:px-0 z-30 pointer-events-none text-glow">
             <MetricPanel icon={<BarChart3 />} label="Net_Saturation" value={`${metrics.saturation.toFixed(0)}%`} />
             <MetricPanel icon={<ShieldAlert />} label="Spam_Mitigated" value={metrics.duplicates} />
             {topic.id === 'why-p2p' && (
@@ -183,7 +183,7 @@ const TopicDetail = () => {
 
           <AnimatePresence>
             {topic.id === 'nodes-peers' && state.connections.length > 0 && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
                 className="absolute top-28 sm:top-16 left-4 sm:left-6 z-30 pointer-events-none space-y-2 w-32 sm:w-48"
               >
@@ -225,18 +225,17 @@ const TopicDetail = () => {
                 {topic.interactiveLabel.toUpperCase()}
               </span>
             </button>
-            
+
             {topic.id === 'why-p2p' && (() => {
               const targetId = isCentralized ? 'Server' : 'Alpha';
               const isTargetDown = state.nodes.find(n => n.id === targetId)?.isDown;
               return (
-                <button 
-                  onClick={() => killNode(targetId)} 
-                  className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2 sm:py-3 border rounded-xl font-mono text-[8px] sm:text-[9px] font-black uppercase tracking-widest transition-all shadow-xl active:scale-95 ${
-                    isTargetDown 
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/20 hover:border-emerald-500' 
+                <button
+                  onClick={() => killNode(targetId)}
+                  className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2 sm:py-3 border rounded-xl font-mono text-[8px] sm:text-[9px] font-black uppercase tracking-widest transition-all shadow-xl active:scale-95 ${isTargetDown
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/20 hover:border-emerald-500'
                       : 'bg-red-500/10 border-red-500/30 text-red-500 hover:bg-red-500/20 hover:border-red-500'
-                  }`}
+                    }`}
                 >
                   {isTargetDown ? <RefreshCw className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Skull className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
                   {isTargetDown ? 'REVIVE' : (isCentralized ? 'KILL_SERVER' : 'KILL_NODE')}

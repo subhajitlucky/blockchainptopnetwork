@@ -10,7 +10,7 @@ interface Props {
   onNodeClick?: (id: string) => void;
 }
 
-interface D3Node extends Node, d3.SimulationNodeDatum {}
+interface D3Node extends Node, d3.SimulationNodeDatum { }
 interface D3Link extends d3.SimulationLinkDatum<D3Node> {
   id: string;
 }
@@ -19,21 +19,22 @@ const NetworkGraph: React.FC<Props> = ({ state, width: propWidth, height: propHe
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const simulationRef = useRef<d3.Simulation<D3Node, D3Link> | null>(null);
-  
+
   const [observedDimensions, setObservedDimensions] = useState({ width: 1152, height: 800 });
   const width = propWidth ?? observedDimensions.width;
   const height = propHeight ?? observedDimensions.height;
 
   const isMobile = width < 640;
-  
+
   const scaleX = width / 1152;
-  const scaleY = height / 800; 
-  const scale = Math.max(isMobile ? 0.7 : 0.8, Math.min(scaleX, scaleY, 1.1));
+  const scaleY = height / 800;
+  // Adjusted scale for mobile to be slightly smaller to fit crowded elements
+  const scale = Math.max(isMobile ? 0.6 : 0.8, Math.min(scaleX, scaleY, 1.1));
 
   useEffect(() => {
     if (propWidth !== undefined && propHeight !== undefined) return;
     if (!containerRef.current) return;
-    
+
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width: newWidth, height: newHeight } = entry.contentRect;
@@ -50,35 +51,40 @@ const NetworkGraph: React.FC<Props> = ({ state, width: propWidth, height: propHe
   const [renderNodes, setRenderNodes] = useState<D3Node[]>([]);
   const [, setTick] = useState(0);
 
-  const topSafety = (isMobile ? 100 : 80) * scale;
+  /* 
+    Updated Safety Margins:
+    - Top: Increased for mobile (120px) to clear the top-stacked Stats UI.
+    - Side: Reduced slightly (30px) to use more width.
+  */
+  const topSafety = (isMobile ? 120 : 80) * scale;
   const bottomSafety = (isMobile ? 140 : 100) * scale;
-  const sideSafety = (isMobile ? 40 : 80) * scale;
+  const sideSafety = (isMobile ? 30 : 80) * scale;
 
   // Sync state with refs
   useEffect(() => {
     const existingNodes = new Map(nodesRef.current.map(n => [n.id, n]));
     const isNewTopic = nodesRef.current.length === 0 || state.nodes.length !== nodesRef.current.length;
-    
+
     nodesRef.current = state.nodes.map(node => {
       const existing = existingNodes.get(node.id);
       if (existing && !isNewTopic) {
-        existing.x = Math.max(sideSafety, Math.min(width - sideSafety, existing.x || width/2));
-        existing.y = Math.max(topSafety, Math.min(height - bottomSafety, existing.y || height/2));
+        existing.x = Math.max(sideSafety, Math.min(width - sideSafety, existing.x || width / 2));
+        existing.y = Math.max(topSafety, Math.min(height - bottomSafety, existing.y || height / 2));
 
-        return { 
-          ...existing, 
-          mempool: node.mempool, 
-          chain: node.chain, 
+        return {
+          ...existing,
+          mempool: node.mempool,
+          chain: node.chain,
           peers: node.peers,
           isDown: node.isDown,
           hopCount: node.hopCount,
           isReorging: node.isReorging
         };
       }
-      
+
       const designOffsetX = (node.x || 576) - 576;
       const designOffsetY = (node.y || 400) - 400;
-      
+
       // ULTRA-COMPRESSION for horizontal topics on mobile
       const isHorizontalTopic = topicId === 'gossip-basics' || topicId === 'duplicate-handling' || topicId === 'transaction-propagation' || topicId === 'block-propagation';
       const spreadFactorX = (isMobile && isHorizontalTopic) ? 0.4 : 1.35;
@@ -86,7 +92,7 @@ const NetworkGraph: React.FC<Props> = ({ state, width: propWidth, height: propHe
 
       const startX = (width / 2) + (designOffsetX * scale * spreadFactorX);
       const startY = (height / 2) + (designOffsetY * scale * spreadFactorY);
-      
+
       return { ...node, x: startX, y: startY } as D3Node;
     });
 
@@ -98,7 +104,7 @@ const NetworkGraph: React.FC<Props> = ({ state, width: propWidth, height: propHe
         source: nodesRef.current.find(n => n.id === c.from)!,
         target: nodesRef.current.find(n => n.id === c.to)!
       })) as D3Link[]);
-      
+
       simulationRef.current.alpha(isNewTopic ? 0.3 : 0.05).restart();
     }
     setRenderNodes([...nodesRef.current]);
@@ -177,7 +183,7 @@ const NetworkGraph: React.FC<Props> = ({ state, width: propWidth, height: propHe
                   stroke={isDeadLink ? "#ef4444" : "var(--primary)"}
                   strokeWidth={(isMobile ? 2 : 3) * scale}
                   strokeOpacity={isDeadLink ? 0.4 : (isActive ? 0.8 : 0.2)}
-                  strokeDasharray={isDeadLink ? `${4*scale},${4*scale}` : "none"}
+                  strokeDasharray={isDeadLink ? `${4 * scale},${4 * scale}` : "none"}
                 />
                 <g transform={`translate(${midX}, ${midY})`}>
                   <rect x={-22 * scale} y={-9 * scale} width={44 * scale} height={18 * scale} rx={4 * scale} fill="var(--surface)" fillOpacity="0.9" stroke="var(--primary)" strokeOpacity="0.2" />
@@ -194,12 +200,12 @@ const NetworkGraph: React.FC<Props> = ({ state, width: propWidth, height: propHe
           {renderNodes.map((node) => {
             const nodeColor = node.id === 'Server' || node.isMalicious ? '#ef4444' : "var(--primary)";
             const radius = (isMobile ? 20 : 22) * scale;
-            
+
             return (
               <g key={node.id} transform={`translate(${node.x || 0},${node.y || 0})`} onClick={() => onNodeClick?.(node.id)} className="cursor-pointer group">
                 <circle r={radius} style={{ fill: 'var(--surface)', stroke: node.isDown ? '#ef4444' : nodeColor }} fillOpacity={0.8} strokeWidth={2 * scale} className="backdrop-blur-md" />
                 <circle r={node.isDown ? 3 * scale : 4.5 * scale} fill={node.isDown ? '#ef4444' : nodeColor} />
-                
+
                 {node.isReorging && (
                   <g>
                     <circle r={radius * 1.5} fill="none" stroke="#ef4444" strokeWidth={2 * scale} className="animate-ping" />
