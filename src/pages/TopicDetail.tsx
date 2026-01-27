@@ -218,9 +218,9 @@ const TopicDetail = () => {
             <NetworkGraph state={state} topicId={topic.id} />
           </div>
 
-          <div className="absolute bottom-16 sm:bottom-6 right-4 sm:right-6 flex flex-col gap-2 sm:gap-3 z-30">
-            <button onClick={handleInteractiveAction} className="premium-btn py-2 sm:py-4 px-4 sm:px-10 shadow-lg group overflow-hidden">
-              <span className="relative z-10 flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs tracking-[0.15em] sm:tracking-[0.2em] font-black">
+          <div className="absolute bottom-16 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto flex flex-col sm:items-end gap-2 sm:gap-3 z-30">
+            <button onClick={handleInteractiveAction} className="premium-btn py-3 sm:py-4 px-4 sm:px-10 shadow-lg group overflow-hidden w-full sm:w-auto">
+              <span className="relative z-10 flex items-center justify-center gap-2 sm:gap-3 text-[10px] sm:text-xs tracking-[0.15em] sm:tracking-[0.2em] font-black">
                 {topic.id === 'nodes-peers' ? <Cable className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-primary animate-pulse" /> : <Radio className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-primary animate-pulse" />}
                 {topic.interactiveLabel.toUpperCase()}
               </span>
@@ -232,9 +232,9 @@ const TopicDetail = () => {
               return (
                 <button
                   onClick={() => killNode(targetId)}
-                  className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2 sm:py-3 border rounded-xl font-mono text-[8px] sm:text-[9px] font-black uppercase tracking-widest transition-all shadow-xl active:scale-95 ${isTargetDown
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/20 hover:border-emerald-500'
-                      : 'bg-red-500/10 border-red-500/30 text-red-500 hover:bg-red-500/20 hover:border-red-500'
+                  className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2 sm:py-3 border rounded-xl font-mono text-[8px] sm:text-[9px] font-black uppercase tracking-widest transition-all shadow-xl active:scale-95 flex-1 ${isTargetDown
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/20 hover:border-emerald-500'
+                    : 'bg-red-500/10 border-red-500/30 text-red-500 hover:bg-red-500/20 hover:border-red-500'
                     }`}
                 >
                   {isTargetDown ? <RefreshCw className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Skull className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
@@ -323,12 +323,12 @@ interface MetricPanelProps {
 }
 
 const MetricPanel = ({ icon, label, value }: MetricPanelProps) => (
-  <div className="hud-panel-bg backdrop-blur-xl border border-border-dim p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-lg min-w-[100px] sm:min-w-[220px] flex sm:block items-center gap-3 sm:gap-0">
+  <div className="hud-panel-bg backdrop-blur-xl border border-border-dim p-2 sm:p-6 rounded-lg sm:rounded-xl shadow-lg min-w-[90px] sm:min-w-[220px] flex sm:block flex-col sm:items-start items-center gap-0.5 sm:gap-0">
     <div className="flex items-center gap-1.5 sm:gap-2 sm:mb-3 text-primary/60">
       {React.isValidElement(icon) ? React.cloneElement(icon as React.ReactElement<{ className?: string }>, { className: 'w-2.5 h-2.5 sm:w-3 sm:h-3' }) : icon}
-      <span className="text-[7px] sm:text-[10px] font-mono font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] whitespace-nowrap">{label}</span>
+      <span className="text-[6px] sm:text-[10px] font-mono font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] whitespace-nowrap">{label}</span>
     </div>
-    <div className="text-sm sm:text-2xl font-display font-black text-main tracking-tighter">{value}</div>
+    <div className="text-xs sm:text-2xl font-display font-black text-main tracking-tighter">{value}</div>
   </div>
 );
 

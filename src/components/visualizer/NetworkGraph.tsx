@@ -55,9 +55,10 @@ const NetworkGraph: React.FC<Props> = ({ state, width: propWidth, height: propHe
     Updated Safety Margins:
     - Top: Increased for mobile (120px) to clear the top-stacked Stats UI.
     - Side: Reduced slightly (30px) to use more width.
+    - Bottom: HEAVILY increased for mobile (220px) to clear the tall stack of control buttons.
   */
   const topSafety = (isMobile ? 120 : 80) * scale;
-  const bottomSafety = (isMobile ? 140 : 100) * scale;
+  const bottomSafety = (isMobile ? 220 : 100) * scale;
   const sideSafety = (isMobile ? 30 : 80) * scale;
 
   // Sync state with refs
