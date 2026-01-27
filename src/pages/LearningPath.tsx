@@ -6,21 +6,21 @@ import { ChevronRight, ShieldCheck } from 'lucide-react';
 const LearningPath = () => {
   return (
     <div className="max-w-5xl mx-auto px-6 py-24 relative min-h-screen">
-      
-      <header className="mb-24 relative">
+
+      <header className="mb-12 md:mb-24 relative">
         <div className="flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-4 md:mb-6">
             <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
-            <span className="text-[10px] font-mono font-black uppercase tracking-[0.3em] text-primary">Neural_Link_Connected</span>
+            <span className="text-[9px] md:text-[10px] font-mono font-black uppercase tracking-[0.3em] text-primary">Neural_Link_Connected</span>
           </div>
-          <h1 className="text-5xl lg:text-7xl font-display font-black tracking-tighter text-main mb-6">
+          <h1 className="text-3xl md:text-5xl lg:text-7xl font-display font-black tracking-tighter text-main mb-4 md:mb-6">
             TRAINING_MODULES
           </h1>
-          <div className="h-1 w-24 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+          <div className="h-1 w-16 md:w-24 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative z-10">
         {topics.map((topic, index) => (
           <motion.div
             key={topic.id}
@@ -28,9 +28,9 @@ const LearningPath = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: index * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Link 
+            <Link
               to={`/learn/${topic.id}`}
-              className="premium-panel group flex flex-col p-8 hover:bg-primary/[0.03] hover:border-primary/40 transition-all duration-500 h-full"
+              className="premium-panel group flex flex-col p-6 md:p-8 hover:bg-primary/[0.03] hover:border-primary/40 transition-all duration-500 h-full"
             >
               {/* Header */}
               <div className="flex justify-between items-start mb-10">
@@ -50,7 +50,7 @@ const LearningPath = () => {
                 <p className="text-sm text-text-muted font-medium leading-relaxed mb-6 opacity-80 group-hover:opacity-100 transition-opacity">
                   {topic.shortDescription}
                 </p>
-                
+
                 <div className="flex items-center gap-4 pt-6 border-t border-border-dim">
                   <div className="flex items-center gap-1.5">
                     <div className="w-1 h-1 rounded-full bg-emerald-500" />
