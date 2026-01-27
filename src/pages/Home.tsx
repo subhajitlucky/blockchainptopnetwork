@@ -21,10 +21,8 @@ const Home = () => {
               <span className="text-[9px] font-mono font-black uppercase tracking-[0.2em] text-primary">System_V2.4_Active</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-display font-black leading-[0.95] tracking-tighter mb-6 text-main">
-              MASTER THE <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">DECENTRALIZED</span> <br />
-              WEB.
+            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-display font-black leading-[0.95] tracking-tighter mb-6 text-main text-balance">
+              MASTER THE <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">DECENTRALIZED</span> WEB.
             </h1>
 
             <p className="text-sm sm:text-base lg:text-lg text-text-muted max-w-md mb-8 sm:mb-10 font-medium leading-relaxed border-l border-primary/30 pl-6">
@@ -53,8 +51,8 @@ const Home = () => {
             className="relative flex justify-center lg:justify-end"
           >
             <div className="relative aspect-square w-full max-w-[280px] sm:max-w-[320px] lg:max-w-[420px]">
-              <div className="absolute inset-0 rounded-full border border-primary/5 animate-[spin_40s_linear_infinite]" />
-              <div className="absolute inset-4 sm:inset-8 lg:inset-12 rounded-full border border-dashed border-primary/10 animate-[spin_25s_linear_infinite_reverse]" />
+              <div className="absolute inset-0 rounded-full border border-primary/20 animate-[spin_40s_linear_infinite]" />
+              <div className="absolute inset-4 sm:inset-8 lg:inset-12 rounded-full border border-dashed border-primary/20 animate-[spin_25s_linear_infinite_reverse]" />
 
               <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6 lg:p-8">
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:gap-4 w-full">
