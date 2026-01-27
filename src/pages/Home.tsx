@@ -6,11 +6,11 @@ import { Zap, Shield, Share2, ArrowRight, Network, Activity, Database, Cpu, Glob
 const Home = () => {
   return (
     <div className="relative pt-8 md:pt-12 pb-16 md:pb-24 overflow-hidden">
-      
+
       {/* Hero Section */}
       <div className="max-w-6xl mx-auto px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -28,7 +28,7 @@ const Home = () => {
             </h1>
 
             <p className="text-sm sm:text-base lg:text-lg text-text-muted max-w-md mb-8 sm:mb-10 font-medium leading-relaxed border-l border-primary/30 pl-6">
-              The high-fidelity engine for blockchain P2P visualization. 
+              The high-fidelity engine for blockchain P2P visualization.
               Analyze gossip vectors, test resilience, and explore the mechanics of decentralization.
             </p>
 
@@ -38,7 +38,7 @@ const Home = () => {
                   LAUNCH_SANDBOX <Zap className="w-3.5 h-3.5 group-hover:fill-primary transition-colors" />
                 </span>
               </Link>
-              
+
               <Link to="/learn" className="px-6 py-3 font-display text-xs font-bold uppercase tracking-widest text-text-muted hover:text-primary flex items-center gap-2 transition-all group">
                 CURRICULUM <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </Link>
@@ -70,20 +70,20 @@ const Home = () => {
       </div>
 
       {/* Capabilities */}
-      <section className="mt-16 md:mt-24 pt-12 md:pt-16 border-t border-border-dim">
+      <section className="mt-12 md:mt-24 pt-8 md:pt-16 border-t border-border-dim">
         <div className="max-w-6xl mx-auto px-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6">
-            <FeatureItem 
+            <FeatureItem
               icon={<Share2 className="w-5 h-5" />}
               title="GOSSIP_VECTORS"
               description="Visualize the exponential spread of data across peer clusters."
             />
-            <FeatureItem 
+            <FeatureItem
               icon={<Database className="w-5 h-5" />}
               title="REPLICATION"
               description="Monitor state synchronization across global network nodes."
             />
-            <FeatureItem 
+            <FeatureItem
               icon={<Activity className="w-5 h-5" />}
               title="LATENCY_SIM"
               description="Test performance under variable connection quality scenarios."
